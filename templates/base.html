@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>
+
+      {% block title %}
+
+My Admin Panel
+
+      {% endblock title %}
+    </title>
+    <link rel="icon"
+          type="image/x-icon"
+          href="{{ url_for('static', filename='favicon.png') }}" />
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='milligram.min.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+
+{% include "_messages.html" %}
+
+    <main class="container-fluid">
+
+      {% block content %}
+
+        <!-- Child templates will inject here -->
+
+      {% endblock content %}
+    </main>
+    <script src="{{ url_for('static', filename='code.js') }}"></script>
+  </body>
+</html>

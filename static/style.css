@@ -1,0 +1,106 @@
+html {
+  font-size: 65%;
+}
+
+a,
+a:visited {
+  color: rgb(40, 130, 233);
+}
+a:hover {
+  color: rgb(89, 102, 116);
+}
+
+.button-blue {
+  background-color: rgb(40, 130, 233);
+  border-color: rgb(89, 102, 116);
+}
+.error {
+  color: rgb(190, 0, 38);
+}
+.primary {
+  color: rgb(40, 130, 233);
+}
+.success {
+  color: #46c946;
+}
+input[type="color"]:focus,
+input[type="date"]:focus,
+input[type="datetime"]:focus,
+input[type="datetime-local"]:focus,
+input[type="email"]:focus,
+input[type="month"]:focus,
+input[type="number"]:focus,
+input[type="password"]:focus,
+input[type="search"]:focus,
+input[type="tel"]:focus,
+input[type="text"]:focus,
+input[type="url"]:focus,
+input[type="week"]:focus,
+input:not([type]):focus,
+textarea:focus,
+select:focus {
+  border-color: rgb(40, 130, 233);
+  outline: 0;
+}
+table th {
+  text-align: center;
+}
+
+table tr:hover {
+  background-color: rgba(145, 234, 250, 0.25);
+}
+
+/* vertical table borders */
+table td,
+table th {
+  border-right: 1px solid #ccc;
+}
+
+table td:last-child,
+table th:last-child {
+  border-right: none; /* Avoid double border at the end */
+}
+
+.container-fluid {
+  width: 100%;
+  max-width: none;
+  padding-left: 2rem;
+  padding-right: 2rem;
+  box-sizing: border-box;
+}
+
+.mt-b {
+  margin-top: 0.7rem;
+}
+.mt-m {
+  margin-top: 0.3rem;
+}
+.mt-s {
+  margin-top: 0.15rem;
+}
+.mb-b {
+  margin-bottom: 0.7rem;
+}
+.mb-m {
+  margin-bottom: 0.3rem;
+}
+.mb-s {
+  margin-bottom: 0.15rem;
+}
+
+.center {
+  text-align: center;
+}
+#searchInput {
+  margin-bottom: 5px !important;
+}
+.detail {
+  padding-left: 0.5rem;
+  font-size: 1.1rem;
+  color: rgb(38, 71, 255);
+}
+
+.table-wrapper {
+  max-height: 85vh;
+  overflow-y: auto;
+}

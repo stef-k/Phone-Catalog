@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}
+
+  {% if action == "Edit" %}
+
+    ✎ Ενημέρωση Εγγραφής
+  {% elif action == "Add" %}
+    ✚ Εισαγωγή Νέας Εγγραφής
+
+  {% endif %}
+
+{% endblock title %}
+
+{% block content %}
+
+  <div class="container">
+    <h2 class="center">
+
+      {% if action == "Edit" %}
+
+    ✎ Ενημέρωση Εγγραφής
+      {% elif action == "Add" %}
+    ✚ Εισαγωγή Νέας Εγγραφής
+
+      {% endif %}
+    </h2>
+    <form method="post">
+      <fieldset>
+        <label for="antapokritis">
+ΑΝΤΑΠΟΚΡΙΤΗΣ:
+        </label>
+        <input type="text"
+               name="antapokritis"
+               value="{{ record.antapokritis or '' }}"
+               placeholder="Σύντομη ονομασία ανταποκριτή"
+               required />
+        <label for="arithmos">
+ΑΡΙΘΜΟΣ:
+        </label>
+        <input type="text"
+               name="arithmos"
+               value="{{ record.arithmos or '' }}"
+               placeholder="Τηλεφωνικός αριθμός"
+               required />
+        <label for="pliris_titlos">
+ΠΛΗΡΗΣ ΤΙΤΛΟΣ:
+        </label>
+        <input type="text"
+               name="pliris_titlos"
+               value="{{ record.pliris_titlos or '' }}"
+               placeholder="Πλήρης τίτλος ανταποκριτή"
+               required />
+        <label for="stratopedo">
+ΣΤΡΑΤΟΠΕΔΟ:
+        </label>
+        <input type="text"
+               name="stratopedo"
+               value="{{ record.stratopedo or '' }}"
+               placeholder="Ονομασία Στρατοπέδου"
+               required />
+        <label for="paratirisis">
+ΠΑΡΑΤΗΡΗΣΕΙΣ:
+        </label>
+        <input type="text"
+               name="paratirisis"
+               value="{{ record.paratirisis or '' }}"
+               placeholder="Παρατηρήσεις"
+               required />
+        <button type="submit" class="button-blue">
+
+          {% if action == "Edit" %}
+
+    Ενημέρωση Εγγραφής
+          {% elif action == "Add" %}
+    Εισαγωγή Νέας Εγγραφής
+
+          {% endif %}
+        </button>
+      </fieldset>
+    </form>
+    <a href="{{ url_for("index") }}">← Επιστροφή στην αρχική σελίδα</a>
+  </div>
+
+{% endblock content %}

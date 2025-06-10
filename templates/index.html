@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}
+
+Τηλεφωνικός Κατάλογος
+
+{% endblock title %}
+
+{% block content %}
+
+  <h2 class="center">
+Τηλεφωνικός Κατάλογος
+  </h2>
+  <div class="row mb-s">
+    <div class="column">
+      <input type="text" id="searchInput" placeholder="Αναζήτηση..." />
+      <p class="detail">
+Πατήστε το πλήκτρο ESC για καθαρισμό και focus του πεδίου.
+      </p>
+    </div>
+    <div class="column column-20">
+      <a href="{{ url_for("add") }}"
+         class="float-right"
+         title="Απαιτείται σύνδεση διαχειριστή">✚ Εισαγωγή Νέας Εγγραφής</a>
+    </div>
+    <div class="column column-20">
+      <a href="{{ url_for("export_to_excel") }}"
+         class="float-right"
+         title="Εξάγετε τον κατάλογο σε μορφή Microsoft Excel"><span class="success">⇩</span> Εξαγωγή σε Excel</a>
+    </div>
+    <div class="column column-20">
+
+      {% if session.logged_in == True %}
+
+        <a class="float-right"
+           href="{{ url_for("logout") }}"
+           title="Αποσύνδεση ως διαχειριστής">🔒 Αποσύνδεση</a>
+
+      {% endif %}
+    </div>
+  </div>
+  <div class="row">
+    <div class="column">
+      <div class="table-wrapper">
+        <table id="recordsTable">
+          <thead>
+            <tr>
+              <th>
+ΑΝΤΑΠΟΚΡΙΤΗΣ
+              </th>
+              <th>
+ΑΡΙΘΜΟΣ
+              </th>
+              <th>
+ΠΛΗΡΗΣ ΤΙΤΛΟΣ
+              </th>
+              <th>
+ΣΤΡΑΤΟΠΕΔΟ
+              </th>
+              <th>
+ΠΑΡΑΤΗΡΗΣΕΙΣ
+              </th>
+              <th>
+ΕΝΕΡΓΕΙΕΣ
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+              <tr>
+                <td>
+{{ r.antapokritis or 'Δ/Υ' }}
+                </td>
+                <td>
+{{ r.arithmos or 'Δ/Υ' }}
+                </td>
+                <td>
+{{ r.pliris_titlos or 'Δ/Υ' }}
+                </td>
+                <td>
+{{ r.stratopedo or 'Δ/Υ' }}
+                </td>
+                <td>
+{{ r.paratirisis or 'Δ/Υ' }}
+                </td>
+                <td>
+                  <a href="{{ url_for('edit', id=r.ID) }}"
+                     title="Απαιτείται σύνδεση διαχειριστή">✎ Ενημέρωση</a> |
+                  <a href="{{ url_for('delete', id=r.ID) }}"
+                     class="error"
+                     title="Απαιτείται σύνδεση διαχειριστή"
+                     onclick="return confirm('Είστε σίγουροι ότι θέλετε να διαγράψετε την εγγραφή!!!;')">✖ Διαγραφή</a>
+                </td>
+              </tr>
+
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+{% endblock content %}

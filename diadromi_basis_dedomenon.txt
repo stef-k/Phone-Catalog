@@ -1,0 +1,5 @@
+# Εισάγετε στο παρακάτω πεδίο DATABASE_PATH το οποίο δεν έχει στην αρχή της γραμμής το σύμβολο #
+# τη διαδρομή που βρίσκεται η βάση δεδομένων της εφαρμογής.
+# Η διαδρομή έχει τη UNC μορφή: \\192.168.2.1\Common\KATALOGOS\katalogos.sqlite
+# Παράδειγμα: DATABASE_PATH=\\192.168.2.1\Common\KATALOGOS\katalogos.sqlite
+DATABASE_PATH=katalogos.sqlite
