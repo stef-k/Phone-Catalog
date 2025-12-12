@@ -14,14 +14,17 @@ a:hover {
   background-color: rgb(40, 130, 233);
   border-color: rgb(89, 102, 116);
 }
-.error {
+.error,
+.error:visited {
   color: rgb(190, 0, 38);
 }
-.primary {
+.primary,
+.primary:visited {
   color: rgb(40, 130, 233);
 }
-.success {
-  color: #46c946;
+.success,
+.success:visited {
+  color: #38a738;
 }
 input[type="color"]:focus,
 input[type="date"]:focus,
@@ -103,4 +106,8 @@ table th:last-child {
 .table-wrapper {
   max-height: 85vh;
   overflow-y: auto;
+}
+
+.messages .message {
+  color: black;
 }
