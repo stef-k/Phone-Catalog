@@ -1,0 +1,23 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyd
+*.pyo
+
+# --- Virtual env ---
+.venv/
+venv/
+env/
+
+# --- IDE / editor ---
+.vscode/
+
+# --- PyInstaller / builds ---
+build/
+dist/
+*.spec
+
+
+# --- OS junk ---
+.DS_Store
+Thumbs.db
