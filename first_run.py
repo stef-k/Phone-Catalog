@@ -17,6 +17,19 @@ CONFIG_ENV = ("KATALOGOS_DB_PATH", "KATALOGOS_ADMIN_PASSWORD", "KATALOGOS_HOST",
               "KATALOGOS_PORT", "KATALOGOS_SECRET_KEY")
 
 
+def localized(english, greek):
+    """Use bilingual prompts when the console encoding supports Greek."""
+    message = f"{english} / {greek}"
+    try:
+        for stream in (sys.stdout, sys.stderr):
+            encoding = getattr(stream, "encoding", None)
+            if encoding:
+                message.encode(encoding)
+    except UnicodeEncodeError:
+        return english
+    return message
+
+
 def fresh_install(root):
     # Any existing configuration or database, including a dangling symlink or
     # a leftover SQLite journal, belongs to an existing installation.
@@ -41,19 +54,19 @@ def initialize(root, *, read_password=getpass.getpass, confirm=input):
         if not fresh_install(root):
             return False
         schema = (root / "schema.sql").read_text(encoding="utf-8")
-        print("First launch / Πρώτη εκκίνηση")
-        print("An empty catalog will be created for use on this PC only.")
-        print("Θα δημιουργηθεί κενός κατάλογος για χρήση μόνο στον υπολογιστή αυτό.")
-        if confirm("Create a new catalog? / Δημιουργία νέου καταλόγου; [y/N]: ").strip().lower() not in ("y", "yes", "ν", "ναι"):
+        print(localized("First launch", "Πρώτη εκκίνηση"))
+        print(localized("An empty catalog will be created for use on this PC only.",
+                        "Θα δημιουργηθεί κενός κατάλογος για χρήση μόνο στον υπολογιστή αυτό."))
+        if confirm(localized("Create a new catalog?", "Δημιουργία νέου καταλόγου;") + " [y/N]: ").strip().lower() not in ("y", "yes", "ν", "ναι"):
             raise RuntimeError("Setup cancelled. No catalog was created.")
 
         while True:
-            password = read_password("Administrator password / Κωδικός διαχειριστή (12+ characters): ")
+            password = read_password(localized("Administrator password (12+ characters)", "Κωδικός διαχειριστή (12+ χαρακτήρες)") + ": ")
             if len(password) < 12 or password != password.strip() or "\r" in password or "\n" in password:
                 print("Use at least 12 characters with no leading or trailing whitespace.")
                 continue
-            if password != read_password("Repeat password / Επανάληψη κωδικού: "):
-                print("Passwords do not match / Οι κωδικοί δεν ταιριάζουν.")
+            if password != read_password(localized("Repeat password", "Επανάληψη κωδικού") + ": "):
+                print(localized("Passwords do not match.", "Οι κωδικοί δεν ταιριάζουν."))
                 continue
             break
 
@@ -106,4 +119,4 @@ def before_start(root, *, scheduled=False):
             initialize(root)
         except getpass.GetPassWarning as exc:
             raise RuntimeError("Cannot securely read the password in this console.") from exc
-    print("Setup complete / Η αρχική ρύθμιση ολοκληρώθηκε.")
+    print(localized("Setup complete", "Η αρχική ρύθμιση ολοκληρώθηκε."))

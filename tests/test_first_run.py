@@ -1,3 +1,4 @@
+import io
 import os
 import sqlite3
 import tempfile
@@ -19,6 +20,15 @@ class FirstRunTests(unittest.TestCase):
         env = patch.dict(os.environ, {}, clear=True)
         env.start()
         self.addCleanup(env.stop)
+
+    def test_first_run_prompts_with_legacy_windows_encoding(self):
+        buffer = io.BytesIO()
+        with io.TextIOWrapper(buffer, encoding="cp1252") as stream:
+            with patch("first_run.sys.stdout", stream), patch("first_run.sys.stderr", stream):
+                self.assertEqual(first_run.localized("First launch", "Πρώτη εκκίνηση"), "First launch")
+                self.assertTrue(first_run.initialize(self.root, read_password=lambda _: "test-password-123", confirm=lambda _: "y"))
+            stream.flush()
+            self.assertIn(b"First launch", buffer.getvalue())
 
     def test_create_and_preserve_catalog(self):
         passwords = iter(["short", "not-the-same-123", "different-456", "test-password-123", "test-password-123"])
