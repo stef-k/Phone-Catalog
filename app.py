@@ -6,6 +6,8 @@ import socket
 import sqlite3
 import sys
 import time
+import threading
+import webbrowser
 from contextlib import contextmanager
 from datetime import timedelta
 from pathlib import Path
@@ -22,7 +24,8 @@ from flask import (
     url_for,
 )
 from openpyxl import Workbook
-from waitress import serve
+from waitress import create_server, serve
+from first_run import before_start
 
 
 def runtime_dir() -> Path:
@@ -400,6 +403,11 @@ def install_windows_close_handler():
 
 if __name__ == "__main__":
     install_windows_close_handler()
+    try:
+        before_start(runtime_dir(), scheduled="--scheduled" in sys.argv)
+    except (OSError, sqlite3.Error, RuntimeError, EOFError, KeyboardInterrupt) as exc:
+        print(f"Setup could not complete: {exc}", file=sys.stderr)
+        sys.exit(1)
     host, port = get_server_config()
 
     print("")
@@ -423,4 +431,14 @@ if __name__ == "__main__":
     print("========================================")
     print("")
 
-    serve(app, host=host, port=port)
+    if "--open-browser" in sys.argv:
+        # Bind before opening a browser, after first-run setup has completed.
+        server = create_server(app, host=host, port=port)
+        browser_host = "127.0.0.1" if host == "0.0.0.0" else host
+        threading.Thread(target=webbrowser.open, args=(f"http://{browser_host}:{port}/",), daemon=True).start()
+        try:
+            server.run()
+        finally:
+            server.close()
+    else:
+        serve(app, host=host, port=port)

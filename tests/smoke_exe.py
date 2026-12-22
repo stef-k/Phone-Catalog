@@ -18,6 +18,14 @@ from openpyxl import load_workbook
 
 def main():
     executable = pathlib.Path(sys.argv[1]).resolve()
+    # A clean distribution must refuse unattended setup without writing any files.
+    clean_env = {k: v for k, v in os.environ.items() if not k.startswith("KATALOGOS_")}
+    first = subprocess.run([str(executable), "--scheduled"], cwd=executable.parent,
+                           env=clean_env, stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
+    assert first.returncode != 0 and b"First launch requires" in first.stderr
+    for name in ("katalogos.sqlite", "password.txt", "server.txt", ".catalog-setup.lock"):
+        assert not (executable.parent / name).exists(), name
+    print("Packaged executable refuses unattended first-run setup without creating files.")
     with tempfile.TemporaryDirectory() as folder:
         root = pathlib.Path(folder)
         db = root / "test.sqlite"

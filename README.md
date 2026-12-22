@@ -9,28 +9,18 @@ and provides a Greek-language interface.
 
 ## Installation on Windows
 
-1. Download `Katalogos.zip` from the repository's [Releases](../../releases)
-   page and extract the entire folder, keeping `Katalogos.exe` and its
-   `_internal` directory together. Python is not needed to run the executable.
-2. Provide an existing SQLite catalog (see **Database** below). The executable
-   must have write access to the database and its directory for SQLite's
-   WAL journal.
-3. Create `password.txt` next to the executable containing a strong
-   administrator password on a single line, or set the
-   `KATALOGOS_ADMIN_PASSWORD` environment variable instead.
-4. To change the server address or port, create `server.txt` next to the
-   executable. The defaults are shown below.
-5. Double-click `run.cmd` to start the server and open the browser, or launch
-   `Katalogos.exe` directly and open the displayed address.
+### New installation (no existing catalog)
 
-For a **local-only** installation, use `HOST=127.0.0.1` in `server.txt`.
-For a trusted LAN installation, the default `HOST=0.0.0.0` listens on the
-computer's network interfaces. Other authorised LAN users can use the
-displayed LAN address and configured port. The application is intended for a
-trusted internal network; browsing and Excel export do not require a login.
-Do not expose it directly to the public internet.
+1. Download `Katalogos.zip` from the [Releases](../../releases) page and extract the entire folder to a writable location. Keep `Katalogos.exe` and its `_internal` directory together. No Python or SQLite installation is needed.
+2. Double-click `run.cmd`. At the first-launch prompt, confirm creation of a new empty catalog with `y`, then enter and repeat your own administrator password (at least 12 characters). The password is not displayed while typing.
+3. The application creates `katalogos.sqlite`, `password.txt` and `server.txt` beside the executable and opens your browser at [http://127.0.0.1:5003](http://127.0.0.1:5003). You can also launch `Katalogos.exe` directly and open the displayed address.
+4. Sign in as administrator and add your first entries. The setup runs only for a completely fresh installation; subsequent launches reuse the existing files.
 
-To stop the server, press **Ctrl+C** in its console.
+No default password or real records are distributed. The generated password file is local configuration, so restrict access to the installation folder and do not share or commit it. The generated server settings allow access only from the same computer. To deliberately enable a trusted LAN, stop the server, edit `server.txt` to `HOST=0.0.0.0`, and restart it. Other authorized LAN users can then use the machine's LAN address and configured port. Browsing and Excel export do not require login. Never expose the application directly to the public internet.
+
+If you have an existing SQLite or Access catalog, follow the database or conversion instructions below instead of the first-launch setup, or follow [UPGRADE.md](UPGRADE.md) for an upgrade. Configure the existing database and administrator password **before** starting the new version.
+
+To stop the server, press **Ctrl+C** in its console. For scheduled startup, complete first-launch setup interactively first.
 
 ### Database
 
@@ -43,18 +33,14 @@ executable, replacing the example path with your own:
     DATABASE_PATH=C:\PhoneCatalog\data\katalogos.sqlite
 
 Alternatively, set `KATALOGOS_DB_PATH` to an absolute path. Environment
-settings take precedence over the corresponding text files. A missing database
-is reported as an error rather than silently creating a new one.
+settings take precedence over the corresponding text files. If any existing database or configuration is present, first-launch setup is skipped; a missing configured database is reported as an error rather than silently being replaced.
 
-If installing for the first time, create an **empty** database with the
-provided `schema.sql` using the SQLite command-line tool. In PowerShell, from
-the extracted directory:
+For advanced manual setup only, an **empty** database can also be created with the provided `schema.sql` and SQLite command-line tool. In PowerShell, from the extracted directory:
 
     if (Test-Path .\katalogos.sqlite) { throw "Database already exists" }
     sqlite3 .\katalogos.sqlite ".read schema.sql"
 
-Only use this command for a new empty catalog. If you already have a catalog,
-use your existing database instead. For an existing Access catalog, follow the one-time conversion below.
+Only use this command for a new empty catalog. For manual setup, also create `password.txt` containing a strong password on one line (or set `KATALOGOS_ADMIN_PASSWORD`) and `server.txt` with `HOST=127.0.0.1` and `PORT=5003` unless configuring a trusted LAN. If you already have a catalog, use your existing database instead. For an existing Access catalog, follow the one-time conversion below.
 
 The release ZIP deliberately contains **no live database, password, or
 deployment-specific configuration**. Do not copy these from a different
@@ -79,16 +65,16 @@ Perform this once. Do not delete, overwrite or repeatedly reconvert an active SQ
 
 ### Server configuration
 
-Example `server.txt`:
+Example `server.txt` (new local setup):
 
-    HOST=0.0.0.0
+    HOST=127.0.0.1
     PORT=5003
 
 | Variable | Purpose | Default |
 |---|---|---|
 | `KATALOGOS_DB_PATH` | Absolute SQLite database file path | `katalogos.sqlite` beside executable |
 | `KATALOGOS_ADMIN_PASSWORD` | Administrator password | Read `password.txt` |
-| `KATALOGOS_HOST` | Server bind address | `0.0.0.0` |
+| `KATALOGOS_HOST` | Server bind address | New setup: `127.0.0.1`; legacy fallback without settings: `0.0.0.0` |
 | `KATALOGOS_PORT` | Listening port | `5003` |
 | `KATALOGOS_SECRET_KEY` | Optional strong, randomly generated session signing key | Random value on each server startup |
 
@@ -98,7 +84,7 @@ session key, restarting invalidates previous login sessions.
 
 ### Scheduled startup
 
-Use Windows Task Scheduler to run `run-scheduled.cmd` in its extracted folder
+After completing first-launch setup or configuring an existing catalog, use Windows Task Scheduler to run `run-scheduled.cmd` in its extracted folder
 with a suitable user account that has access to the configured catalog. It runs
 without opening a browser and writes console output to the `logs` subfolder.
 Make sure the server is not already running on the configured port.

@@ -17,6 +17,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             app.py
+            first_run.py
             templates/
             static/
             tests/
@@ -80,4 +81,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create 1.0.1 Katalogos.zip --target "$GITHUB_SHA" --title "1.0.1" --notes "CRUD and optional-field validation fixes, safer deletion, login and export handling. Includes a Windows build with regression and executable smoke tests. English and Greek installation and usage instructions included. See UPGRADE.md in the ZIP. Existing databases and configuration are not bundled."
+          gh release create 1.0.1 Katalogos.zip --target "$GITHUB_SHA" --title "1.0.1" --notes "CRUD and optional-field validation fixes, safer deletion, login and export handling. First launch creates an empty local catalog and prompts the administrator to choose a password. Includes a Windows build with regression and executable smoke tests. English and Greek installation and usage instructions included. See UPGRADE.md in the ZIP. Existing databases and configuration are not bundled."
