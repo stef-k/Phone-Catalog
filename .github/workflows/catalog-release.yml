@@ -26,6 +26,9 @@ jobs:
             run.cmd
             run-scheduled.cmd
             UPGRADE.md
+            README.md
+            LICENSE
+            schema.sql
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'

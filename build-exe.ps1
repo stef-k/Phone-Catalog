@@ -55,6 +55,9 @@ function Copy-IfExists($path, $dest) {
 Copy-IfExists ".\run.cmd" $target
 Copy-IfExists ".\run-scheduled.cmd" $target
 Copy-IfExists ".\UPGRADE.md" $target
+Copy-IfExists ".\README.md" $target
+Copy-IfExists ".\LICENSE" $target
+Copy-IfExists ".\schema.sql" $target
 
 Write-Host ""
 Write-Host "Done. Output: dist\$Name\" -ForegroundColor Green
