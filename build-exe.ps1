@@ -21,7 +21,8 @@ Remove-Item -Force ".\${Name}.spec" -ErrorAction SilentlyContinue
 
 Write-Host "Installing build requirements..."
 & $venvPython -m pip install -U pip setuptools wheel | Out-Host
-& $venvPython -m pip install -r ".\requirements-build.txt" | Out-Host
+& $venvPython -m pip install -r ".\requirements.txt" -r ".\requirements-build.txt" | Out-Host
+if ($LASTEXITCODE -ne 0) { throw "Dependency installation failed." }
 
 Write-Host "Building EXE (keeping PyInstaller _internal layout)..."
 & $venvPython -m PyInstaller `
@@ -32,6 +33,7 @@ Write-Host "Building EXE (keeping PyInstaller _internal layout)..."
   --add-data "templates;templates" `
   --add-data "static;static" `
   $Entry | Out-Host
+if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed." }
 
 $target = Join-Path $PSScriptRoot "dist\$Name"
 if (-not (Test-Path $target)) {
@@ -48,17 +50,11 @@ function Copy-IfExists($path, $dest) {
   }
 }
 
-Write-Host "Copying external runtime files next to the EXE..."
-Copy-IfExists ".\server.txt" $target
-Copy-IfExists ".\password.txt" $target
-Copy-IfExists ".\diadromi_basis_dedomenon.txt" $target
-
-# DB + WAL/SHM (WAL mode needs these)
-Copy-IfExists ".\katalogos.sqlite" $target
-Copy-IfExists ".\katalogos.sqlite-wal" $target
-Copy-IfExists ".\katalogos.sqlite-shm" $target
+# Only distributable launch scripts are copied. The user's database,
+# credentials and settings belong to the deployment, not the release.
 Copy-IfExists ".\run.cmd" $target
 Copy-IfExists ".\run-scheduled.cmd" $target
+Copy-IfExists ".\UPGRADE.md" $target
 
 Write-Host ""
 Write-Host "Done. Output: dist\$Name\" -ForegroundColor Green

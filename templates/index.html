@@ -32,9 +32,10 @@
 
       {% if session.logged_in == True %}
 
-        <a class="float-right"
-           href="{{ url_for("logout") }}"
-           title="Αποσύνδεση ως διαχειριστής">🔒 Αποσύνδεση</a>
+        <form method="post" action="{{ url_for('logout') }}" class="float-right action-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="button button-clear" title="Αποσύνδεση ως διαχειριστής">🔒 Αποσύνδεση</button>
+        </form>
 
       {% endif %}
     </div>
@@ -85,11 +86,15 @@
                 </td>
                 <td>
                   <a href="{{ url_for('edit', id=r.ID) }}"
-                     title="Απαιτείται σύνδεση διαχειριστή">✎ Ενημέρωση</a> |
-                  <a href="{{ url_for('delete', id=r.ID) }}"
-                     class="error"
-                     title="Απαιτείται σύνδεση διαχειριστή"
-                     onclick="return confirm('Είστε σίγουροι ότι θέλετε να διαγράψετε την εγγραφή!!!;')">✖ Διαγραφή</a>
+                     title="Απαιτείται σύνδεση διαχειριστή">✎ Ενημέρωση</a>
+                  {% if session.logged_in == True %} |
+                    <form method="post" action="{{ url_for('delete', id=r.ID) }}"
+                          class="action-form"
+                          onsubmit="return confirm('Είστε σίγουροι ότι θέλετε να διαγράψετε την εγγραφή;')">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <button type="submit" class="button button-clear error">✖ Διαγραφή</button>
+                    </form>
+                  {% endif %}
                 </td>
               </tr>
 

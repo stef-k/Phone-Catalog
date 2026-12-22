@@ -111,3 +111,25 @@ table th:last-child {
 .messages .message {
   color: black;
 }
+
+.action-form {
+  display: inline;
+  margin: 0;
+}
+.action-form.float-right {
+  float: right;
+}
+.action-form button.button-clear {
+  margin: 0;
+  height: auto;
+  line-height: inherit;
+  padding: 0;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: normal;
+  font-size: inherit;
+  color: rgb(40, 130, 233);
+}
+.action-form button.error {
+  color: rgb(190, 0, 38);
+}
