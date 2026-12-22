@@ -12,6 +12,7 @@ for /f "tokens=1-3 delims=:." %%a in ("%time%") do set "t=%%a-%%b-%%c"
 set "LOG=logs\katalogos-%d%_%t%.log"
 
 rem Run and capture output
-"%~dp0Katalogos.exe" >> "%LOG%" 2>&1
+"%~dp0Katalogos.exe" --scheduled >> "%LOG%" 2>&1
 
-endlocal
+set "RESULT=%ERRORLEVEL%"
+endlocal & exit /b %RESULT%

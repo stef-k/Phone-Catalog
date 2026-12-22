@@ -3,8 +3,8 @@ addEventListener("DOMContentLoaded", (event) => {
   const input = document.getElementById("searchInput");
 
   if (input) {
-    // Trigger filtering on each keyup in the input field
-    input.addEventListener("keyup", filterTable);
+    // Trigger filtering on every input change in the input field
+    input.addEventListener("input", filterTable);
 
     // Listen globally for Escape key
     document.addEventListener("keydown", (event) => {
@@ -59,7 +59,7 @@ const filterTable = () => {
     const td = tr[i].getElementsByTagName("td");
     let rowMatch = false;
 
-    for (let j = 0; j < td.length; j++) {
+    for (let j = 0; j < td.length - 1; j++) {
       if (td[j]) {
         const txtValue = td[j].textContent || td[j].innerText;
         const normalizedText = greekToGreeklish(txtValue.toLowerCase());
