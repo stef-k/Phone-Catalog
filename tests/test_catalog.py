@@ -1,4 +1,5 @@
 import io
+from contextlib import closing
 import os
 import re
 import sqlite3
@@ -22,7 +23,7 @@ class CatalogTests(unittest.TestCase):
         })
         self.env.start()
         self.addCleanup(self.env.stop)
-        with sqlite3.connect(self.database) as conn:
+        with closing(sqlite3.connect(self.database)) as conn, conn:
             conn.execute("CREATE TABLE katalogos (ID INTEGER PRIMARY KEY, antapokritis TEXT, arithmos TEXT, pliris_titlos TEXT, stratopedo TEXT, paratirisis TEXT)")
         catalog.app.config.update(TESTING=True)
         self.client = catalog.app.test_client()
@@ -46,7 +47,7 @@ class CatalogTests(unittest.TestCase):
         return self.client.post(url, data={**(data or {}), "csrf_token": self.csrf()})
 
     def rows(self):
-        with sqlite3.connect(self.database) as conn:
+        with closing(sqlite3.connect(self.database)) as conn, conn:
             return conn.execute("SELECT ID, antapokritis, arithmos, pliris_titlos, stratopedo, paratirisis FROM katalogos ORDER BY ID").fetchall()
 
     def create(self):

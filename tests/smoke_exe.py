@@ -1,6 +1,7 @@
 """Run a packaged Windows catalog against a temporary synthetic database."""
 import http.cookiejar
 import io
+from contextlib import closing
 import os
 import pathlib
 import re
@@ -20,7 +21,7 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         root = pathlib.Path(folder)
         db = root / "test.sqlite"
-        with sqlite3.connect(db) as conn:
+        with closing(sqlite3.connect(db)) as conn, conn:
             conn.execute("CREATE TABLE katalogos (ID INTEGER PRIMARY KEY, antapokritis TEXT, arithmos TEXT, pliris_titlos TEXT, stratopedo TEXT, paratirisis TEXT)")
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
@@ -56,16 +57,16 @@ def main():
                 post("/login", {"password": "smoke-test-only", "csrf_token": token(get("/login"))})
                 record = {"antapokritis": "Synthetic", "arithmos": "0123", "pliris_titlos": "", "stratopedo": "", "paratirisis": "comment"}
                 assert b"Synthetic" in post("/add", {**record, "csrf_token": token(get("/add"))})
-                with sqlite3.connect(db) as conn:
+                with closing(sqlite3.connect(db)) as conn, conn:
                     rowid = conn.execute("SELECT ID FROM katalogos").fetchone()[0]
                 record["paratirisis"] = ""
                 assert b"Synthetic" in post(f"/edit/{rowid}", {**record, "csrf_token": token(get(f"/edit/{rowid}"))})
-                with sqlite3.connect(db) as conn:
+                with closing(sqlite3.connect(db)) as conn, conn:
                     assert conn.execute("SELECT paratirisis FROM katalogos").fetchone() == ("",)
                 ws = load_workbook(io.BytesIO(get("/export-to-excel"))).active
                 assert ws.max_row == 2
                 assert b"Synthetic" not in post(f"/delete/{rowid}", {"csrf_token": token(get("/"))})
-                with sqlite3.connect(db) as conn:
+                with closing(sqlite3.connect(db)) as conn, conn:
                     assert conn.execute("SELECT COUNT(*) FROM katalogos").fetchone() == (0,)
                 print("Packaged executable CRUD and Excel export passed.")
             finally:
