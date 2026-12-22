@@ -1,5 +1,7 @@
 # Phone Catalog (Τηλεφωνικός Κατάλογος)
 
+[Οδηγίες στα ελληνικά](README.el.md)
+
 A lightweight, self-hosted telephone directory. Staff can browse and search
 the catalog in a web browser and export it to Excel. An administrator can add,
 edit and delete entries. The application stores records in an SQLite database
@@ -52,13 +54,28 @@ the extracted directory:
     sqlite3 .\katalogos.sqlite ".read schema.sql"
 
 Only use this command for a new empty catalog. If you already have a catalog,
-use your existing database instead. The repository also contains an older
-Access-to-SQLite conversion script for use with a locally installed compatible
-Microsoft Access ODBC driver; work on a copy of the source database.
+use your existing database instead. For an existing Access catalog, follow the one-time conversion below.
 
 The release ZIP deliberately contains **no live database, password, or
 deployment-specific configuration**. Do not copy these from a different
 installation or commit real records or credentials to a repository.
+
+### One-time conversion from Microsoft Access (.mdb)
+
+The bundled `access_to_sqlite.py` is an optional migration utility, not required for normal use of the Windows executable. It expects an Access database named `katalogos.mdb` with a table named `katalogos` and the existing catalog columns. Install Python and the Microsoft Access ODBC driver that matches its architecture (32-bit or 64-bit); the script specifically uses `Microsoft Access Driver (*.mdb)`. If your installed driver has a different name, adjust the connection string to match it.
+
+1. Make a separate working folder. Copy `access_to_sqlite.py` and a **copy** of the original Access database named `katalogos.mdb` into it. Keep the original unchanged.
+2. Open PowerShell in that folder and run:
+
+       py -m venv .venv
+       .\.venv\Scripts\python.exe -m pip install pyodbc
+       if (Test-Path .\katalogos.sqlite) { throw "Database already exists" }
+       .\.venv\Scripts\python.exe access_to_sqlite.py
+
+   The driver and the chosen Python installation must have matching architecture. The script creates `katalogos.sqlite` and copies the entries.
+3. Verify the resulting catalog (record count and sample entries) against the original before using it. Configure the application to use that SQLite file following the database instructions above.
+
+Perform this once. Do not delete, overwrite or repeatedly reconvert an active SQLite catalog: that would risk losing changes made in the web application. This migration script has not been tested with your particular Access database or ODBC driver.
 
 ### Server configuration
 

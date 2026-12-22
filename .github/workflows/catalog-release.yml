@@ -27,8 +27,10 @@ jobs:
             run-scheduled.cmd
             UPGRADE.md
             README.md
+            README.el.md
             LICENSE
             schema.sql
+            access_to_sqlite.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -54,6 +56,9 @@ jobs:
             $_.Name -match '(?i)^(password\.txt|server\.txt|diadromi_basis_dedomenon\.txt)$|\.(sqlite|sqlite3|db|mdb)(-(wal|shm))?$'
           }
           if ($unexpected) { throw "Runtime data or settings found in distribution" }
+          foreach ($doc in @("README.md", "README.el.md", "UPGRADE.md", "access_to_sqlite.py")) {
+            if (-not (Test-Path (Join-Path "dist\Katalogos" $doc))) { throw "Missing $doc in distribution" }
+          }
           Compress-Archive -Path dist\Katalogos -DestinationPath Katalogos.zip
       - uses: actions/upload-artifact@v4
         with:
@@ -75,4 +80,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release create 1.0.1 Katalogos.zip --target "$GITHUB_SHA" --title "1.0.1" --notes "CRUD and optional-field validation fixes, safer deletion, login and export handling. Includes a Windows build with regression and executable smoke tests. See UPGRADE.md in the ZIP. Existing databases and configuration are not bundled."
+          gh release create 1.0.1 Katalogos.zip --target "$GITHUB_SHA" --title "1.0.1" --notes "CRUD and optional-field validation fixes, safer deletion, login and export handling. Includes a Windows build with regression and executable smoke tests. English and Greek installation and usage instructions included. See UPGRADE.md in the ZIP. Existing databases and configuration are not bundled."

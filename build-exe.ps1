@@ -56,8 +56,10 @@ Copy-IfExists ".\run.cmd" $target
 Copy-IfExists ".\run-scheduled.cmd" $target
 Copy-IfExists ".\UPGRADE.md" $target
 Copy-IfExists ".\README.md" $target
+Copy-IfExists ".\README.el.md" $target
 Copy-IfExists ".\LICENSE" $target
 Copy-IfExists ".\schema.sql" $target
+Copy-IfExists ".\access_to_sqlite.py" $target
 
 Write-Host ""
 Write-Host "Done. Output: dist\$Name\" -ForegroundColor Green
