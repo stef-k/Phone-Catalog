@@ -30,7 +30,7 @@ open_browser = false
 
 [features]
 # true enables app-owned SQLite and migrations; false disables the business database. Named accounts use a separate store.
-database = false
+database = true
 # true enables private local attachments and requires database = true. false preserves existing files and metadata.
 uploads = false
 # true enables the selected authentication mode; false disables login. Protected routes remain closed; apps may require authentication.
@@ -64,9 +64,9 @@ track_last_login = false
 
 [database]
 # Local business database filename ending .sqlite or .db; 1–81 stem characters (letters/digits/underscore/dot/hyphen, starting alphanumeric). Choose before first initialization; do not rename a live database.
-filename = "app.sqlite"
+filename = "katalogos.sqlite"
 # true requires local confirmation before creating the business database. false keeps automatic setup. Ignored when features.database is false.
-confirm_creation = false
+confirm_creation = true
 
 [paths]
 # Public asset folder relative to app/. Use forward slashes on all platforms. Must not overlap templates or private data; cannot be an absolute path or escape app/.

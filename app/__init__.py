@@ -5,6 +5,8 @@ from core.config import ConfigError
 from core.locales import ENGLISH
 from core.presentation import require_templates
 
+from .storage import validate_managed
+
 
 def require_catalog_settings(values, messages):
     """Check effective settings before command side effects and route registration."""
@@ -14,6 +16,8 @@ def require_catalog_settings(values, messages):
         ("authentication", "mode", "password"),
         ("authentication", "require_login", False),
         ("features", "logging", True),
+        ("features", "database", True),
+        ("database", "confirm_creation", True),
         ("features", "uploads", False),
     ):
         if values[section][key] != required:
@@ -28,6 +32,15 @@ def require_catalog_settings(values, messages):
 
 
 def register(app):
+    """Validate recovered storage before serving. Fresh creation follows registration."""
+    register_routes(app)
+    database = app.extensions["starter_database"]
+    if database.path.exists() or database.marker.exists():
+        validate_managed(database)
+
+
+def register_routes(app):
+    """Register the same routes for startup and storage-free configuration checks."""
     require_catalog_settings(app.config["STARTER_SETTINGS"], app.extensions["starter_messages"])
     require_templates(app, "directory.html")
 

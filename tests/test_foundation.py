@@ -14,6 +14,7 @@ import pytest
 
 from core.bootstrap import create_app
 from core.config import ConfigError, example_text, load_settings
+from core.database import Database
 from core.security import set_password
 
 
@@ -71,6 +72,7 @@ def test_catalog_settings(tmp_path, monkeypatch):
     '[authentication]\nrequire_login = true', '[features]\nauthentication = false',
     '[features]\nlogging = false', '[logging]\nlevel = "WARNING"',
     '[features]\ndatabase = true\nuploads = true',
+    '[features]\ndatabase = false', '[database]\nconfirm_creation = false',
 ])
 def test_bad_override_stops_before_setup(tmp_path, override):
     (tmp_path / "settings.toml").write_text(override, encoding="utf-8")
@@ -85,8 +87,8 @@ def test_bad_override_stops_before_setup(tmp_path, override):
 
 def test_incomplete_greek_resources(tmp_path):
     root = tmp_path / "resources"
-    for name in ("app/defaults.toml", "core/defaults.toml"):
-        (root / name).parent.mkdir(parents=True)
+    for name in ("app/defaults.toml", "core/defaults.toml", "app/migrations/0001_catalog.sql"):
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
         copyfile(ROOT / name, root / name)
     locale = root / "app/locales/el.toml"
     locale.parent.mkdir()
@@ -109,7 +111,9 @@ def test_source_launch(tmp_path):
         port = sock.getsockname()[1]
     url = f"http://127.0.0.1:{port}"
     (tmp_path / "settings.toml").write_text(f"[server]\nport = {port}\n", encoding="utf-8")
-    set_password(load_settings(root=ROOT, data_dir=tmp_path), "Disposable password")
+    settings = load_settings(root=ROOT, data_dir=tmp_path)
+    set_password(settings, "Disposable password")
+    Database(settings).prepare(create=True)
     args = [sys.executable, ROOT / "main.py", "--data-dir", tmp_path]
     subprocess.run([*args, "--check-config"], check=True, cwd=tmp_path, timeout=10)
     args.append("--no-browser")

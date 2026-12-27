@@ -19,6 +19,8 @@ name = "Τηλεφωνικός Κατάλογος"
 locale = "el"
 
 [features]
+# Required for local catalog storage. Keep true.
+database = true
 # Required for the single administrator password. Keep true.
 authentication = true
 # Required for rotating application diagnostics. Keep true.
@@ -29,3 +31,9 @@ logging = true
 require_login = false
 # Session lifetime in minutes (1–1440).
 session_minutes = 20
+
+[database]
+# Local filename ending in .sqlite or .db. Choose before first launch only.
+filename = "katalogos.sqlite"
+# Always ask before creating an empty catalog. Keep true.
+confirm_creation = true
