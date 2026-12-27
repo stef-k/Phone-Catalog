@@ -17,8 +17,20 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-python@v5
+        id: server
         with:
           python-version: '3.12'
           architecture: x64
       - run: python -m pip install -r requirements-build.txt
-      - run: python -m pytest -q
+      - uses: actions/setup-python@v5
+        id: jet
+        with:
+          python-version: '3.12'
+          architecture: x86
+      - run: python -m pip install --only-binary=:all: -r migration/requirements.txt
+      - run: python scripts/build_converter.py
+      - name: Verify the x64 catalog and native x86 Jet handoff
+        env:
+          JET_PYTHON: ${{ steps.jet.outputs.python-path }}
+          SERVER_PYTHON: ${{ steps.server.outputs.python-path }}
+        run: '& $env:SERVER_PYTHON -m pytest -q'
