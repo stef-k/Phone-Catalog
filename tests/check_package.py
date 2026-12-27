@@ -103,6 +103,20 @@ def add_and_edit(page, url):
     page.goto(url)
 
 
+def inspect_conversion(page, url, database):
+    """Compare the Jet fixture in both themes before permitting any writes."""
+    controls = ("antapokritis", "arithmos", "pliris_titlos", "stratopedo", "paratirisis")
+    for theme in ("light", "dark"):
+        page.locator("#theme").select_option(theme)
+        for key, *fields in ROWS:
+            page.locator(f'a[href="/edit/{key}"]').click()
+            assert page.locator("html").get_attribute("data-bs-theme") == theme
+            for name, value in zip(controls, fields, strict=True):
+                assert page.locator("#" + name).input_value() == (value or "").replace("\r\n", "\n")
+            page.goto(url)
+    assert rows(database) == ROWS
+
+
 def browser_check(folder, url):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -120,6 +134,7 @@ def browser_check(folder, url):
         page.locator("#password").fill(PASSWORD)
         page.locator("#password").press("Enter")
         page.wait_for_url(url)
+        inspect_conversion(page, url, folder / "data/katalogos.sqlite")
         add_and_edit(page, url)
 
         page.locator("#search").fill("dokimi")
