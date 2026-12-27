@@ -1,4 +1,50 @@
 {% extends "base.html" %}
+{% import "components/feedback.html" as feedback with context %}
+{% block styles %}
+  <style>[data-search-cell] { white-space: pre-wrap; overflow-wrap: anywhere; }</style>
+{% endblock %}
 {% block content %}
-  <h1>{{ starter_name }}</h1>
+  <h1 id="directory-title">Τηλεφωνικός Κατάλογος</h1>
+  {% if unavailable %}
+    <div tabindex="-1" autofocus>
+      {{ feedback.alert("Ο κατάλογος δεν είναι διαθέσιμος αυτή τη στιγμή.", "error") }}
+    </div>
+    {% if not get_flashed_messages() %}
+      <p>Ελέγξτε τον κατάλογο πριν επαναλάβετε κάποια αλλαγή.</p>
+    {% endif %}
+    <p>Αν το πρόβλημα επιμένει, επικοινωνήστε με τον διαχειριστή.</p>
+    <a class="btn btn-primary" href="{{ url_for('directory') }}">Δοκιμάστε ξανά</a>
+  {% else %}
+    <label class="form-label" for="search">Αναζήτηση στον κατάλογο</label>
+    <input class="form-control" type="text" id="search" placeholder="Αναζήτηση..."
+           aria-describedby="search-help search-unavailable" disabled>
+    <p class="form-text" id="search-help">Αναζητήστε σε όλα τα πεδία. Πατήστε Escape για εκκαθάριση της αναζήτησης.</p>
+    <p class="alert alert-warning" id="search-unavailable">
+      Η αναζήτηση δεν είναι διαθέσιμη. Φορτώστε ξανά τη σελίδα ή περιηγηθείτε στον πλήρη κατάλογο.
+    </p>
+    <div class="table-responsive" tabindex="0" role="region" aria-labelledby="directory-title">
+      <table class="table table-striped" aria-labelledby="directory-title">
+        <thead>
+          <tr>
+            <th scope="col">ΑΝΤΑΠΟΚΡΙΤΗΣ</th>
+            <th scope="col">ΑΡΙΘΜΟΣ</th>
+            <th scope="col">ΠΛΗΡΗΣ ΤΙΤΛΟΣ</th>
+            <th scope="col">ΣΤΡΑΤΟΠΕΔΟ</th>
+            <th scope="col">ΠΑΡΑΤΗΡΗΣΕΙΣ</th>
+            <th scope="col">ΕΝΕΡΓΕΙΕΣ</th>
+          </tr>
+        </thead>
+        <tbody id="results">
+          {% for record in records %}
+            <tr data-search-row data-record-id="{{ record['ID'] }}">
+              {% for value in record[1:] %}
+                <td data-search-cell>{{ "Δ/Υ" if value is none or value == "" else value }}</td>
+              {% endfor %}
+              <td></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
 {% endblock %}
