@@ -1,10 +1,24 @@
 # Phone Catalog 2.0 development
 
-The rewrite is in progress. This source revision serves the catalog heading
-with Greek navigation, a password sign-in page and local Bootstrap assets. The SQLite catalog starts empty.
-Browsing records and editing actions are still in development.
+The rewrite is in progress. This source revision serves a read-only Greek
+directory with a password sign-in page and local Bootstrap assets. Instant
+search remains disabled and the actions column is empty in this revision.
 Use a fresh development checkout with disposable data. Keep any installed
 1.0.1 catalog and its settings in their original location.
+
+## Browse the directory
+
+Guests and administrators see the same records at `/`. Reload to read the
+latest saved data. Greek short names appear first, followed by other names
+and then blank names. Accents, case and final sigma do not affect ordering.
+The numeric ID breaks ties. The page shows **Δ/Υ** for a missing or empty
+value without changing the stored record. On narrow screens, scroll the
+table sideways to read all columns.
+
+A fresh catalog shows the headings with no records. If storage is unavailable,
+the page shows a warning instead. Choose **Δοκιμάστε ξανά** to retry the read.
+Check the directory before repeating a change. If the warning persists,
+contact the administrator. Keep the existing database and its sidecars intact.
 
 ## Run the source checks
 

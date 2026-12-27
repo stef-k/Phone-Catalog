@@ -57,6 +57,7 @@ def test_catalog_settings(tmp_path, monkeypatch):
     )
     settings = load_settings(root=ROOT, data_dir=tmp_path)
     set_password(settings, "Disposable password")
+    Database(settings).prepare(create=True)
     app = create_app(settings)
     assert settings.values["server"]["host"] == "127.0.0.1"
     assert app.permanent_session_lifetime.total_seconds() == 35 * 60
