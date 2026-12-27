@@ -1,8 +1,8 @@
 # Phone Catalog 2.0 development
 
 The rewrite is in progress. This source revision serves a read-only Greek
-directory with a password sign-in page and local Bootstrap assets. Instant
-search remains disabled and the actions column is empty in this revision.
+directory with instant search, administrator sign-in and local Bootstrap
+assets. The actions column is still empty in this revision.
 Use a fresh development checkout with disposable data. Keep any installed
 1.0.1 catalog and its settings in their original location.
 
@@ -19,6 +19,25 @@ A fresh catalog shows the headings with no records. If storage is unavailable,
 the page shows a warning instead. Choose **Δοκιμάστε ξανά** to retry the read.
 Check the directory before repeating a change. If the warning persists,
 contact the administrator. Keep the existing database and its sidecars intact.
+
+## Find a contact
+
+Type or paste into **Αναζήτηση στον κατάλογο**. Every change filters all
+loaded records in the browser, even those hidden by the previous query.
+Press Escape to clear the field and return to the full list. If a dialog
+or menu has focus, dismiss it first. Reload to see other users’ changes.
+
+Search matches part of any one displayed field, keeping the directory order.
+Try `angelos` for Άγγελος, `maiou` for Μαΐου or `001-2` for 001-23.
+Case and accents are ignored. Spaces inside a query and punctuation count,
+so `00123` misses 001-23. **Δ/Υ** is searchable as `d/y`. IDs and action
+labels are excluded. Headings remain visible when nothing matches.
+
+If search is disabled, browse the complete directory and reload. If the
+warning persists, check that JavaScript is enabled and that the installation
+includes both `app/static/search.js` and `core/ui/table-search.js`. The catalog
+module maps Greek text to Latin letters in the original 1.0.1 order. The
+starter handles filtering, keyboard shortcuts and history restoration.
 
 ## Run the source checks
 
