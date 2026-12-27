@@ -20,7 +20,15 @@ def catalog(tmp_path):
 
 def test_directory_order_and_display(catalog):
     client, db = catalog
-    assert "ΕΝΕΡΓΕΙΕΣ" in client.get("/").text
+    empty = client.get("/").text
+    assert "ΕΝΕΡΓΕΙΕΣ" in empty
+    # The unenhanced directory must be usable until the local modules load.
+    assert re.search(r'<input [^>]*id="search"[^>]* disabled>', empty)
+    assert "Φορτώστε ξανά" in empty
+    assert 'src="/static/search.js"' in empty
+    for path in ("/static/search.js", "/_starter/table-search.js"):
+        with client.get(path) as module:
+            assert module.status_code == 200 and module.mimetype in ("text/javascript", "application/javascript")
     records = [
         (99, "Office", "001-24", "ΘΕΣΣΑΛΟΝΙΚΗ", "Βόλος", ""),
         (85, "Μαΐου", "+30 210", "Κέντρο", "Πάτρα", None),
