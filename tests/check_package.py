@@ -148,6 +148,17 @@ def browser_check(folder, url):
             page.locator("[data-confirm-accept]").click()
         assert "διαγράφηκε" in page.locator("[role=status]").inner_text()
         assert not page.locator('[data-record-id="24"]').count()
+        # A stale link should focus the recovery summary only on the first visit.
+        page.goto(url + "edit/24")
+        summary = page.locator("#current-error")
+        assert summary.evaluate("el => el === document.activeElement")
+        page.locator('#main a[href="/"]').last.click()
+        page.wait_for_url(url)
+        page.go_back()
+        # Give native autofocus a chance to run before checking history restoration.
+        page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+        assert summary.evaluate("el => el !== document.activeElement")
+        page.goto(url)
         page.locator("#search").fill("no matches")
         with page.expect_download() as downloading:
             page.locator('a[href="/export-to-excel"]').click()

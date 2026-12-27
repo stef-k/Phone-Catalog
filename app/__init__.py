@@ -46,7 +46,7 @@ def register_routes(app):
     """Register the same routes for startup and storage-free configuration checks."""
     require_catalog_settings(app.config["STARTER_SETTINGS"], app.extensions["starter_messages"])
     require_templates(app, "directory.html", "starter_login.html", "contact.html", "contact_recovery.html",
-                      "components/confirm.html", "export_error.html")
+                      "components/confirm.html", "error_summary.html", "export_error.html")
     app.add_url_rule("/", view_func=protected(directory))
     app.add_url_rule("/export-to-excel", view_func=protected(export_excel))
     app.add_url_rule("/add", view_func=protected(add), methods=("GET", "POST"))

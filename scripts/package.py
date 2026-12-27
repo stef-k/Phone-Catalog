@@ -21,7 +21,7 @@ RESOURCES = (
     "app/defaults.toml", "app/locales/el.toml", "app/migrations/0001_catalog.sql", "app/static/search.js",
     "core/defaults.toml", "core/english.toml",
     *("app/templates/" + name + ".html" for name in (
-        "directory", "contact", "contact_recovery", "export_error", "starter_login",
+        "directory", "contact", "contact_recovery", "error_summary", "export_error", "starter_login",
     )),
     *("core/templates/" + name + ".html" for name in (
         "base", "starter_account_menu", "starter_error", "starter_form", "starter_login",

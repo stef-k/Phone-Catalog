@@ -77,9 +77,14 @@ def standalone(status, *, guidance=None):
         retry = f'<a href="{escape(request.path)}">Φορτώστε ξανά τη φόρμα</a>'
     return (
         '<!doctype html><html lang="el"><meta charset="utf-8"><title>Σφάλμα</title>'
-        f'<p role="alert" tabindex="-1" autofocus>Η σελίδα δεν είναι διαθέσιμη. '
+        '<p role="alert" tabindex="-1">Η σελίδα δεν είναι διαθέσιμη. '
         f'{escape(with_reference(guidance))}</p>{retry} '
-        '<a href="/">Επιστροφή στον κατάλογο</a></html>', status
+        '<a href="/">Επιστροφή στον κατάλογο</a>'
+        """<script>
+          if (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+            document.querySelector('[role="alert"]').focus();
+          }
+        </script></html>""", status
     )
 
 

@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% import "components/feedback.html" as feedback with context %}
 {% block styles %}
   <style>
     [data-search-cell] { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -22,9 +21,9 @@
 {% block content %}
   <h1 id="directory-title">Τηλεφωνικός Κατάλογος</h1>
   {% if unavailable %}
-    <div tabindex="-1" autofocus>
-      {{ feedback.alert(unavailable, "error") }}
-    </div>
+    {% with message=unavailable %}
+      {% include "error_summary.html" %}
+    {% endwith %}
     {% if not get_flashed_messages() %}
       <p>Ελέγξτε τον κατάλογο πριν επαναλάβετε κάποια αλλαγή.</p>
     {% endif %}
