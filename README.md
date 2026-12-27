@@ -129,8 +129,18 @@ read/execute on the program and Modify on the data folder.
    new instance**. Scheduled runs skip prompts and the browser even when
    `open_browser = true`. Use the executable directly for maintenance.
 3. Start the task and check a known entry. Start again and verify only one
-   server. Disable and end the task, confirm process and listener shutdown,
-   then enable and start it again. Keep [verified backups](UPGRADE.md).
+   server. Before stopping, finish edits, freeze writes and take a
+   [verified backup](UPGRADE.md). In Resource Monitor under **Network →
+   Listening Ports**, note the PID of `Katalogos.exe` on your configured port.
+4. Disable and end the task. Wait up to 45 seconds. Windows may end only
+   the command window. If the listener remains, check the same port and PID
+   again. In Task Manager under **Details**, verify the user name matches the
+   task account and the image path matches this installation. Only if all
+   match and no writes are in progress, use **End task** on that PID.
+   This forces the server to stop. If unsure, leave the task disabled and
+   contact the administrator.
+5. Confirm the process and listener are gone before maintenance or restart.
+   Enable and start the task again and check the same record.
 
 ## Resolve a problem
 

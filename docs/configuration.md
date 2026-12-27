@@ -442,8 +442,11 @@ in Greek paths with spaces. Review both jobs before recording a pass.
 - [The task check](../tests/check_scheduler.ps1) registers a temporary
   on-demand task for the runner account, starts the scheduled launcher,
   checks a known record and the listener process, and tests duplicate
-  prevention, disable, stop, re-enable and restart. It removes its task
-  during cleanup. Never use this script on a deployment.
+  prevention, disable, stop, re-enable and restart. For each shutdown the
+  job log distinguishes Task Scheduler alone from the
+  [manual stop of a remaining server](windows-operation.md#configure-task-scheduler-manually).
+  Record the actual method for each run. The job removes its task during
+  cleanup. Never use this script on a deployment.
 - The check restores a private backup, adds a record to the original
   installation and makes a fresh backup for the final switch. It verifies
   records, sign-in and export after restore and again on rollback.

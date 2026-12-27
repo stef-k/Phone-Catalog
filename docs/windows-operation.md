@@ -66,10 +66,18 @@ the old data. On startup failures check the console, the task result and
    of this task. Stop any desktop server first.
 4. Run the task. Confirm the expected `Katalogos.exe` process and directory
    response, including a known record. Run it again and verify there is
-   still one server. Disable and end the task. Confirm the process and
-   listener are gone. Enable and start again, then recheck the directory.
-   If a run fails, stop it before reproducing the exact unattended command
-   from a terminal.
+   still one server. Finish all edits, freeze writes, take a verified backup
+   and note the listener PID for the configured port in Resource Monitor.
+5. Disable and end the task. Wait up to 45 seconds. Windows can stop the
+   command host while its child server keeps listening. If this happens,
+   confirm the known entry and recheck the same port and PID. In Task
+   Manager → **Details**, check **User name** and **Image path name** against
+   the task account and this installation. Only if all checks match and
+   writes remain stopped, use **End task** on that PID. This is a forced
+   stop. If identity is uncertain, keep the task disabled and investigate.
+6. Confirm the process and listener are gone before maintenance or restart.
+   Enable and start the task again, then recheck the directory. If a run
+   fails, stop it before reproducing the exact unattended command in a terminal.
 
 ## Back up and verify
 
