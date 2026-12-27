@@ -1,7 +1,8 @@
 # Phone Catalog 2.0 development
 
 The rewrite is in progress. This source revision serves the catalog heading
-with Greek navigation, a password sign-in page and local Bootstrap assets. It has no records or editing actions yet.
+with Greek navigation, a password sign-in page and local Bootstrap assets. The SQLite catalog starts empty.
+Browsing records and editing actions are still in development.
 Use a fresh development checkout with disposable data. Keep any installed
 1.0.1 catalog and its settings in their original location.
 
@@ -12,16 +13,22 @@ Use Windows x64, Python 3.12 and PowerShell from the checkout root.
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
-.\.venv\Scripts\python.exe main.py --set-password
-.\.venv\Scripts\python.exe main.py --check-config
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe main.py
 ```
 
-With the server stopped, enter a disposable password twice when prompted
-(12–1024 characters, input hidden). The configuration check needs this setup.
-Keep the data directory private. It contains the administrator state in
-`auth.json` and rotating diagnostics in `logs/application.log`.
+## Create an empty local catalog
+
+On first launch, check the absolute destination shown in the console.
+Use a new private local folder, empty or containing only `settings.toml`.
+Type `y` or `yes` to approve the new empty database, then enter the same
+disposable administrator password twice (12–1024 characters, input hidden).
+Press Enter to decline. The prompt ignores surrounding spaces and case.
+
+**Πρώτη εκκίνηση** — Ελέγξτε τη διαδρομή της νέας κενής βάσης.
+Για δημιουργία πληκτρολογήστε `y` ή `yes`. Τα `ν`, `ναι` και το κενό
+σημαίνουν ακύρωση. Αν περιμένατε υπάρχοντα κατάλογο, ακυρώστε και
+ελέγξτε τον φάκελο δεδομένων και το αντίγραφο ασφαλείας σας.
 
 Open [the directory](http://127.0.0.1:5003/) and check that the heading
 reads Τηλεφωνικός Κατάλογος. Press Tab and Enter to skip to the main
@@ -31,12 +38,46 @@ Press Ctrl+C to stop the server. Windows CI runs the configuration and
 source checks for pull requests and pushes to `feature/catalog-v2` and
 `main`. This stage produces no release or deployment package.
 
+## Password setup and recovery
+
+With the server stopped, use `.\.venv\Scripts\python.exe main.py --set-password`
+to prepare credentials ahead of time, rotate the password or recover missing
+or invalid `auth.json` in an otherwise complete installation. This command
+never creates a database. A prepared folder contains only `settings.toml`,
+`.initialized`, `auth.json`, `.auth-initialized` and optionally
+`settings.example.toml`. A warning at the next launch means setup could have
+been interrupted. Check the destination before confirming creation.
+
+Use `--check-config` after password setup to check settings and routes.
+It leaves the business database unopened. Normal startup checks the database
+identity, version, integrity and schema. An established folder also needs
+`katalogos.sqlite` and its matching `.database-initialized` marker.
+Keep credentials, markers, database files and `logs/application.log` private.
+Run one server per folder. Use `--non-interactive` only after local setup.
+
+If startup exits with code 2, read the console and preserve all files.
+
+- For cancellation, a missing terminal or a busy port, check the destination
+  and available port before retrying locally. A busy port stops setup before
+  prompting. Ctrl+C at a prompt cancels setup.
+- Give the running account write access to the private data directory or
+  choose a writable local folder using `--data-dir`. The catalog never switches
+  to a per-user folder on failure.
+- If `.starter-setup.lock` remains, stop all processes using the folder,
+  preserve the folder and inspect it. Remove only a confirmed abandoned lock.
+- If files or markers are missing, or SQLite reports damage, stop and restore
+  a complete verified set, including any SQLite sidecars. Keep the original
+  intact. Never invent markers, rename databases or discard journals to
+  force startup. Use a separate folder for a new installation.
+
 ## Settings and test data
 
 Startup loads `core/defaults.toml`, then `app/defaults.toml`, then the
 installation's `settings.toml`. Later files override individual settings.
-The default installation folder is `data/` beside `main.py`. Use
+The default installation folder is `data/` beside `main.py` or the packaged executable,
+regardless of the current working directory. Use
 `--data-dir` with an absolute path to a fresh folder to test in isolation.
+Repeat the same absolute override for every command.
 Only edit that installation's `settings.toml` and restart the process.
 `settings.example.toml` lists the defaults and has no runtime effect.
 
@@ -65,7 +106,9 @@ is missing or invalid, restore `app/locales/el.toml` from the same revision.
 The generated reference describes the wider starter. The catalog requires
 `app.locale="el"`, `features.authentication=true`,
 `authentication.mode="password"`, `authentication.require_login=false`,
-`features.logging=true` and `features.uploads=false`. Invalid overrides
+`features.logging=true`, `features.uploads=false`, `features.database=true`
+and `database.confirm_creation=true`. Choose `database.filename` (a local
+`.sqlite` or `.db` filename) only before creation. Invalid overrides
 stop every command, including setup. Ordinary reads do not extend the
 session. Saving session changes can renew it. An unexpired session can
 survive restart. Resetting the password locally and restarting signs
@@ -78,6 +121,12 @@ Use `--open-browser` for one interactive run. The catalog ignores old
 `KATALOGOS_*` environment variables, `password.txt`, `server.txt` and
 `diadromi_basis_dedomenon.txt`. Transfer desired host and port values
 explicitly under `[server]` and set a new password.
+
+Default first launch stops if the program folder contains a legacy database,
+its SQLite sidecars, any of those three old text files or `.catalog-setup.lock`.
+Preserve the complete old deployment and database. Start in a fresh program
+folder. Never place a 1.0.1 database directly in `data/`. Migration from
+legacy storage is still in development.
 
 For intentional trusted LAN access only, set `host = "0.0.0.0"` under
 `[server]`, restrict inbound access to intended clients and restart.
