@@ -1,0 +1,75 @@
+name: Publish qualified Phone Catalog
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Unused tag, first stable v2.0.0
+        required: true
+        type: string
+      verification_run:
+        description: Successful main push verification run ID
+        required: true
+        type: string
+      attempt:
+        description: Current successful run attempt
+        required: true
+        type: string
+      artifact_id:
+        description: Qualified Windows artifact ID
+        required: true
+        type: string
+      zip_sha256:
+        description: Qualified Katalogos.zip SHA-256 in lowercase
+        required: true
+        type: string
+      qualified:
+        description: I confirm the completed qualification record for this exact archive
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  VERSION: ${{ inputs.version }}
+  VERIFY_RUN: ${{ inputs.verification_run }}
+  VERIFY_ATTEMPT: ${{ inputs.attempt }}
+  ARTIFACT_ID: ${{ inputs.artifact_id }}
+  ZIP_SHA256: ${{ inputs.zip_sha256 }}
+  QUALIFIED: ${{ inputs.qualified }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check dispatch, verification attempt and qualified files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m scripts.promote verify
+
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && inputs.qualified
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Recheck the downloaded candidate and publish once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m scripts.promote publish
