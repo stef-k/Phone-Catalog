@@ -50,7 +50,9 @@ once with `--open-browser` or `--no-browser`. Run one server per data folder.
   fields. Try `angelos` for Άγγελος. Accents and case do not matter. Internal
   spaces and punctuation do. `Δ/Υ` marks blank values and matches `d/y`.
   An imported NUL character appears as `�`. Check the original before dialing.
-- Press Escape to dismiss an open dialog or menu first, then to clear search.
+- Use the menu button to open and close mobile navigation. Escape can
+  clear the search while that menu stays open. In a delete confirmation,
+  Escape cancels and keeps the filter. In the search field, Escape clears it.
   Reload for other users’ changes. If search is disabled, browse the complete
   list and reload with JavaScript enabled. Scroll the table sideways for row
   actions. On narrow screens expand the menu for **Θέμα** and **Είσοδος**.
@@ -94,8 +96,15 @@ it. After expiry sign in and reopen the form. Rejected drafts may be lost.
 Stop the server. Edit only `settings.toml` in the printed data folder.
 Built-in `core/defaults.toml` loads first, then `app/defaults.toml`, then your
 settings, one key at a time. [settings.example.toml](settings.example.toml)
-is a commented reference. Keep catalog defaults for language, features,
-password mode and database identity. Edit existing sections in place.
+describes the wider starter. Some of its options prevent the catalog
+from starting. For `logging.level` use only `"INFO"` (default) or `"DEBUG"`.
+Leave these required defaults in place to keep all commands working.
+
+`app.locale="el"`, `features.authentication=true`,
+`authentication.mode="password"`, `authentication.require_login=false`,
+`features.logging=true`, `features.uploads=false`, `features.database=true`
+and `database.confirm_creation=true`. Remove conflicting overrides.
+Keep the database identity unchanged. Edit existing sections in place.
 
 ```toml
 [server]
@@ -123,7 +132,10 @@ Complete setup interactively and stop the desktop server. Use one startup
 task under a standard local account with batch logon, read/execute on the
 program and Modify on the data folder.
 
-**Existing task using CMD?** Finish edits, freeze writes and take a
+**Upgrading from 1.0.1?** Follow the [offline upgrade steps](UPGRADE.md)
+before copying any data. The online backup command requires 2.0.
+
+**Existing 2.0 task using CMD?** Finish edits, freeze writes and take a
 [verified backup](UPGRADE.md). Note the listener PID as in step 3. Disable
 and end the old task, then verify shutdown as in steps 4–5. Windows can
 end only the command host and leave its child running. Once stopped,

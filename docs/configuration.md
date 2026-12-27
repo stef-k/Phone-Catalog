@@ -32,8 +32,10 @@ contact the administrator. Keep the existing database and its sidecars intact.
 
 Type or paste into **Αναζήτηση στον κατάλογο**. Every change filters all
 loaded records in the browser, even those hidden by the previous query.
-Press Escape to clear the field and return to the full list. If a dialog
-or menu has focus, dismiss it first. Reload to see other users’ changes.
+Press Escape in the search field to return to the full list. In a delete
+confirmation, Escape cancels and keeps the filter. Use the menu button to
+open and close mobile navigation. Escape can clear the filter while that
+menu stays open. Reload to see other users’ changes.
 
 Search matches part of any one displayed field, keeping the directory order.
 Try `angelos` for Άγγελος, `maiou` for Μαΐου or `001-2` for 001-23.
