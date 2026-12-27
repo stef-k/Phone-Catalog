@@ -157,6 +157,10 @@ def test_known_abort_and_uncertain_commit(catalog, monkeypatch):
     assert uncertain.status_code == 503 and "Δεν μπορέσαμε να επιβεβαιώσουμε" in uncertain.text
     assert "data-starter-submit-once" not in uncertain.text and "private diagnostic" not in uncertain.text
     assert len(rows(db)) == 1
+    deletion = dict(_csrf=data["_csrf"], snapshot=snapshot(client.get("/")))
+    removed = client.post("/delete/1", data=deletion)
+    assert removed.status_code == 503 and "Δεν μπορέσαμε να επιβεβαιώσουμε" in removed.text
+    assert 'action="/delete/' not in removed.text and rows(db) == []
 
 
 def test_confirmed_delete_only_removes_selected_row_after_recovery(catalog):
