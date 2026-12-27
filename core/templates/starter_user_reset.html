@@ -1,0 +1,12 @@
+{% extends "starter_form.html" %}
+{% set cancel = url_for('starter_auth.users') %}
+{% set submit = starter_text('accounts.reset') %}
+{% block title %}{{ starter_text('accounts.reset') }}{% endblock %}
+{% block heading %}{{ starter_text('accounts.reset_heading', username=item.username) }}{% endblock %}
+{% block introduction %}
+  <p>{{ starter_text('accounts.reset_help') }}</p>
+{% endblock %}
+{% block fields %}
+  <input type="hidden" name="revision" value="{{ item.revision }}">
+  {% include 'starter_password_fields.html' %}
+{% endblock %}

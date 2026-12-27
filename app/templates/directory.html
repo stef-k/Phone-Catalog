@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% import "components/feedback.html" as feedback with context %}
+{% block styles %}
+  <style>
+    [data-search-cell] { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    /* Independent rows let the browser defer offscreen layout when a search restores thousands of matches. */
+    .directory, .directory thead, .directory tbody { display: block; }
+    .directory { min-width: 61rem; }
+    .directory tr:not([hidden]) {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) 9rem;
+    }
+    /* Avoid animated jumps to stale positions as deferred rows acquire their actual heights. */
+    :root { scroll-behavior: auto; }
+    #results tr {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 3.6rem;
+    }
+  </style>
+{% endblock %}
+{% block content %}
+  <h1 id="directory-title">Τηλεφωνικός Κατάλογος</h1>
+  {% if unavailable %}
+    <div tabindex="-1" autofocus>
+      {{ feedback.alert(unavailable, "error") }}
+    </div>
+    {% if not get_flashed_messages() %}
+      <p>Ελέγξτε τον κατάλογο πριν επαναλάβετε κάποια αλλαγή.</p>
+    {% endif %}
+    <p>Αν το πρόβλημα επιμένει, επικοινωνήστε με τον διαχειριστή.</p>
+    <a class="btn btn-primary" href="{{ url_for('directory') }}">Δοκιμάστε ξανά</a>
+  {% else %}
+    {% set administrator = has_role("admin") %}
+    {% if get_flashed_messages(category_filter=["error"]) %}
+      <script>
+        if (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+          const error = document.querySelector('#main [role="alert"]');
+          error.tabIndex = -1;
+          error.focus();
+        }
+      </script>
+    {% endif %}
+    <script type="module" src="/static/search.js"></script>
+    <label class="form-label" for="search">Αναζήτηση στον κατάλογο</label>
+    <input class="form-control" type="text" id="search" placeholder="Αναζήτηση..."
+           aria-describedby="search-help search-unavailable" disabled>
+    <p class="form-text" id="search-help">Αναζητήστε σε όλα τα πεδία. Πατήστε Escape για εκκαθάριση της αναζήτησης.</p>
+    <p class="alert alert-warning" id="search-unavailable">
+      Η αναζήτηση δεν είναι διαθέσιμη. Φορτώστε ξανά τη σελίδα ή περιηγηθείτε στον πλήρη κατάλογο.
+    </p>
+    <a class="btn btn-primary mb-3" href="{{ url_for('add') }}">Εισαγωγή Νέας Εγγραφής</a>
+    <a class="btn btn-outline-primary mb-3" href="{{ url_for('export_excel') }}" aria-describedby="export-help">Εξαγωγή σε Excel</a>
+    <p class="form-text" id="export-help">Εξάγονται όλες οι εγγραφές, ανεξάρτητα από την αναζήτηση. Πάνω από 10.000 εγγραφές θα λάβετε αρχείο ZIP.</p>
+    {% if administrator and records %}
+      <p>Αν δεν λάβετε απάντηση, ελέγξτε τον κατάλογο πριν επαναλάβετε τη διαγραφή.</p>
+      {% include "components/confirm.html" %}
+    {% endif %}
+    <div class="table-responsive" tabindex="0" role="region" aria-labelledby="directory-title">
+      <table class="table table-striped directory" aria-labelledby="directory-title">
+        <thead>
+          <tr>
+            <th scope="col">ΑΝΤΑΠΟΚΡΙΤΗΣ</th>
+            <th scope="col">ΑΡΙΘΜΟΣ</th>
+            <th scope="col">ΠΛΗΡΗΣ ΤΙΤΛΟΣ</th>
+            <th scope="col">ΣΤΡΑΤΟΠΕΔΟ</th>
+            <th scope="col">ΠΑΡΑΤΗΡΗΣΕΙΣ</th>
+            <th scope="col">ΕΝΕΡΓΕΙΕΣ</th>
+          </tr>
+        </thead>
+        <tbody id="results">
+          {% for record in records %}
+            <tr data-search-row data-record-id="{{ record['ID'] }}">
+              {% for value in record[1:] %}
+                <td data-search-cell>{{ "Δ/Υ" if value is none or value == "" else value }}</td>
+              {% endfor %}
+              <td>
+                <a class="btn btn-outline-primary btn-sm" href="{{ url_for('edit', raw_id=record['ID']) }}">Ενημέρωση</a>
+                {% if administrator %}
+                  <form method="post" action="{{ url_for('delete', raw_id=record['ID']) }}"
+                        class="mt-1" data-starter-submit-once>
+                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                    <input type="hidden" name="snapshot" value="{{ record_snapshot(record|list) }}">
+                    <button class="btn btn-danger btn-sm" type="button" disabled data-confirm-danger
+                            data-starter-confirm="Ανταποκριτής: {{ record['antapokritis'] or 'Δ/Υ' }} — Αριθμός: {{ record['arithmos'] or 'Δ/Υ' }}">{{ starter_text('confirm.accept') }}</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

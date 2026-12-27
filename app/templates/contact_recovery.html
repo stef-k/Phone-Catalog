@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "components/feedback.html" as feedback with context %}
+{% block title %}Έλεγχος εγγραφής{% endblock %}
+{% block content %}
+<section class="surface vstack gap-3">
+  <h1>{{ self.title() }}</h1>
+  <div tabindex="-1" autofocus>{{ feedback.alert(message, "error") }}</div>
+  {% if values %}
+    <p>Μπορείτε να αντιγράψετε τα στοιχεία που υποβάλατε πριν φύγετε από τη σελίδα.</p>
+    {% for name, label in fields.items() %}
+      <div>
+        <label class="form-label" for="{{ name }}">{{ label }}</label>
+        <textarea class="form-control" id="{{ name }}" readonly>
+{{ values[name] }}</textarea>
+      </div>
+    {% endfor %}
+  {% endif %}
+  <div class="d-flex flex-wrap gap-2">
+    {% if login %}<a class="btn btn-primary" href="/login">Είσοδος Διαχειριστή</a>{% endif %}
+    {% if reopen is not none %}
+      <a class="btn btn-primary" href="{{ url_for('edit', raw_id=reopen) }}">Ανοίξτε ξανά την εγγραφή</a>
+    {% endif %}
+    <a class="btn btn-outline-secondary" href="{{ url_for('directory') }}">{{ starter_text('form.cancel') }}</a>
+  </div>
+</section>
+{% endblock %}

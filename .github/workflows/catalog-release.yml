@@ -1,84 +1,116 @@
-name: Catalog test and Windows package
+name: Phone Catalog verification
 on:
   pull_request:
-    branches: [main]
+    branches: [feature/catalog-v2, main]
   push:
-    branches: [main]
+    branches: [feature/catalog-v2, main]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   verify:
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      zip_sha256: ${{ steps.archive.outputs.zip_sha256 }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            app.py
-            first_run.py
-            templates/
-            static/
-            tests/
-            requirements.txt
-            requirements-build.txt
-            build-exe.ps1
-            run.cmd
-            run-scheduled.cmd
-            UPGRADE.md
-            README.md
-            README.el.md
-            LICENSE
-            schema.sql
-            access_to_sqlite.py
       - uses: actions/setup-python@v5
+        id: server
         with:
-          python-version: '3.13'
-      - name: Install runtime dependencies
-        shell: pwsh
+          python-version: '3.12'
+          architecture: x64
+      - run: python -m pip install -r requirements-build.txt
+      - uses: actions/setup-python@v5
+        id: jet
+        with:
+          python-version: '3.12'
+          architecture: x86
+      - run: 'python -m pip install --only-binary=:all: -r migration/requirements.txt'
+      - run: python scripts/build_converter.py
+      - name: Verify the x64 catalog and native x86 Jet handoff
+        env:
+          JET_PYTHON: ${{ steps.jet.outputs.python-path }}
+          SERVER_PYTHON: ${{ steps.server.outputs.python-path }}
+        run: '& $env:SERVER_PYTHON -m pytest -q'
+      - name: Build and validate the Windows x64 catalog
+        run: .\build.ps1 -Python '${{ steps.server.outputs.python-path }}'
+      - name: Install Chromium for package checks
+        env:
+          SERVER_PYTHON: ${{ steps.server.outputs.python-path }}
         run: |
-          python -m venv .venv
-          .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+          & $env:SERVER_PYTHON -m pip install playwright==1.66.1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Regression tests with disposable databases
-        shell: pwsh
-        run: .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py" -v
-      - name: Build Windows application
-        shell: pwsh
-        run: .\build-exe.ps1
-      - name: Test packaged EXE
-        shell: pwsh
-        run: .\.venv\Scripts\python.exe tests\smoke_exe.py dist\Katalogos\Katalogos.exe
-      - name: Package clean artifact
-        shell: pwsh
-        run: |
-          $unexpected = Get-ChildItem -Path dist\Katalogos -Recurse -File | Where-Object {
-            $_.Name -match '(?i)^(password\.txt|server\.txt|diadromi_basis_dedomenon\.txt)$|\.(sqlite|sqlite3|db|mdb)(-(wal|shm))?$'
-          }
-          if ($unexpected) { throw "Runtime data or settings found in distribution" }
-          foreach ($doc in @("README.md", "README.el.md", "UPGRADE.md", "access_to_sqlite.py")) {
-            if (-not (Test-Path (Join-Path "dist\Katalogos" $doc))) { throw "Missing $doc in distribution" }
-          }
-          Compress-Archive -Path dist\Katalogos -DestinationPath Katalogos.zip
-      - uses: actions/upload-artifact@v4
+          & $env:SERVER_PYTHON -m playwright install --only-shell chromium
+      - name: Verify the extracted converter, server, browser journeys and backup
+        env:
+          JET_PYTHON: ${{ steps.jet.outputs.python-path }}
+          SERVER_PYTHON: ${{ steps.server.outputs.python-path }}
+        run: '& $env:SERVER_PYTHON -m pytest -q tests/check_package.py'
+      - name: Preserve the verified Windows archive
+        id: upload
+        uses: actions/upload-artifact@v4
         with:
-          name: Katalogos-windows
-          path: Katalogos.zip
+          name: Katalogos-windows-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            release/Katalogos.zip
+            release/SHA256SUMS
           if-no-files-found: error
-  release:
+          compression-level: 0
+      - name: Record the exact Windows artifact
+        id: archive
+        run: |
+          $zip = Get-Item release/Katalogos.zip
+          $digest = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "zip_sha256=$digest" >> $env:GITHUB_OUTPUT
+          @(
+            "### Verified Windows archive"
+            "- Commit $env:GITHUB_SHA"
+            "- Run $env:GITHUB_RUN_ID, attempt $env:GITHUB_RUN_ATTEMPT"
+            "- Artifact ID ${{ steps.upload.outputs.artifact-id }}"
+            "- Katalogos.zip SHA-256 $digest"
+            "- Compressed size $($zip.Length) bytes"
+          ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+
+  rehearse:
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release 1.0.1:')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    runs-on: windows-latest
+    env:
+      CANDIDATE_SHA256: ${{ needs.verify.outputs.zip_sha256 }}
+      CANDIDATE_ARTIFACT_ID: ${{ needs.verify.outputs.artifact_id }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: Katalogos-windows
-      - name: Publish 1.0.1 from this tested commit
+          artifact-ids: ${{ needs.verify.outputs.artifact_id }}
+          merge-multiple: true
+          path: release
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Install rehearsal tools
+        run: python -m pip install -r requirements.txt pytest==9.2.0 playwright==1.66.1
+      - name: Check both launchers, Task Scheduler, legacy import, restore and rollback
+        env:
+          CATALOG_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python -m pytest -q -s tests/check_hosted.py
+      - name: Fetch the original Windows package for comparison
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          gh release create 1.0.1 Katalogos.zip --target "$GITHUB_SHA" --title "1.0.1" --notes "CRUD and optional-field validation fixes, safer deletion, login and export handling. First launch creates an empty local catalog and prompts the administrator to choose a password. Includes a Windows build with regression and executable smoke tests. English and Greek installation and usage instructions included. See UPGRADE.md in the ZIP. Existing databases and configuration are not bundled."
+        run: gh release download 1.0.1 --pattern Katalogos.zip --dir legacy
+      - run: python -m playwright install --only-shell chromium
+      - name: Capture the 5000-row guest pages and local assets
+        run: python -m pytest -q tests/capture_search.py
+      - name: Preserve reference desktop inputs separately
+        uses: actions/upload-artifact@v4
+        with:
+          name: Search-captures-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/search-captures/
+          if-no-files-found: error

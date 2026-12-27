@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "components/feedback.html" as feedback with context %}
+{% block title %}{{ starter_text('auth.admin_login') }}{% endblock %}
+{% block content %}
+<section class="surface col-lg-6">
+  <p class="eyebrow">{{ starter_name }}</p>
+  <h1>{{ self.title() }}</h1>
+  <p>Για να εισάγετε, να διαγράψετε ή να ενημερώσετε μία εγγραφή, θα πρέπει να εισέλθετε ως διαχειριστής.</p>
+  {% if error %}
+    <div id="login-error">{{ feedback.alert(error, "error") }}</div>
+  {% endif %}
+  <form method="post" action="{{ url_for('starter_auth.login') }}" class="vstack gap-3 mb-3"
+        {% if error %}aria-describedby="login-error"{% endif %}>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>{{ starter_text('auth.password') }}
+      <input class="form-control" id="password" name="password" type="password" autocomplete="current-password"
+             maxlength="1024" required autofocus>
+    </label>
+    <button class="btn btn-primary" type="submit">{{ starter_text('auth.login') }}</button>
+  </form>
+  <a href="{{ url_for('directory') }}">Επιστροφή στην αρχική σελίδα</a>
+</section>
+{% endblock %}

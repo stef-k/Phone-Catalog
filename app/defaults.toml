@@ -1,0 +1,39 @@
+# APPLICATION DEFAULTS | For application developers
+# Set the app identity and only those defaults that differ from the framework.
+#
+# Startup order, with later files overriding individual keys
+#   1. core/defaults.toml           inherited framework values
+#   2. app/defaults.toml            <-- this file
+#   3. settings.toml                overrides in the installation's data folder
+#
+# Keep app.id stable. For one installation, edit settings.toml and restart.
+# Restart source runs after edits. Rebuild packages to ship changed defaults.
+# See docs/configuration.md in the source project.
+
+[app]
+# Stable developer-chosen ID (1–64 letters, digits, underscores or hyphens; starts with a letter/digit). Set in app/defaults.toml, not in local settings.toml.
+id = "app-e0b86649bc47"
+# Application display name. Non-empty string; administrators may override it.
+name = "Τηλεφωνικός Κατάλογος"
+# The catalog requires Greek labels ("el").
+locale = "el"
+
+[features]
+# Required for local catalog storage. Keep true.
+database = true
+# Required for the single administrator password. Keep true.
+authentication = true
+# Required for rotating application diagnostics. Keep true.
+logging = true
+
+[authentication]
+# Guests can always browse the directory. Keep false.
+require_login = false
+# Session lifetime in minutes (1–1440).
+session_minutes = 20
+
+[database]
+# Local filename ending in .sqlite or .db. Choose before first launch only.
+filename = "katalogos.sqlite"
+# Always ask before creating an empty catalog. Keep true.
+confirm_creation = true

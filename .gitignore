@@ -21,3 +21,19 @@ dist/
 # --- OS junk ---
 .DS_Store
 Thumbs.db
+
+# Local installation and release state
+.pytest_cache/
+release/
+data/
+settings.toml
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.mdb
+password.txt
+diadromi_basis_dedomenon.txt
+server.txt
+auth.json
+logs/
