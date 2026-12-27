@@ -72,7 +72,7 @@
           {% for record in records %}
             <tr data-search-row data-record-id="{{ record['ID'] }}">
               {% for value in record[1:] %}
-                <td data-search-cell>{{ "Δ/Υ" if value is none or value == "" else value }}</td>
+                <td data-search-cell>{{ directory_value(value) }}</td>
               {% endfor %}
               <td>
                 <a class="btn btn-outline-primary btn-sm" href="{{ url_for('edit', raw_id=record['ID']) }}">Ενημέρωση</a>
@@ -82,7 +82,7 @@
                     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                     <input type="hidden" name="snapshot" value="{{ record_snapshot(record|list) }}">
                     <button class="btn btn-danger btn-sm" type="button" disabled data-confirm-danger
-                            data-starter-confirm="Ανταποκριτής: {{ record['antapokritis'] or 'Δ/Υ' }} — Αριθμός: {{ record['arithmos'] or 'Δ/Υ' }}">{{ starter_text('confirm.accept') }}</button>
+                            data-starter-confirm="Ανταποκριτής: {{ directory_value(record['antapokritis']) }} — Αριθμός: {{ directory_value(record['arithmos']) }}">{{ starter_text('confirm.accept') }}</button>
                   </form>
                 {% endif %}
               </td>

@@ -49,6 +49,7 @@ once with `--open-browser` or `--no-browser`. Run one server per data folder.
 - Type or paste into **Αναζήτηση**. Search runs locally across the five displayed
   fields. Try `angelos` for Άγγελος. Accents and case do not matter. Internal
   spaces and punctuation do. `Δ/Υ` marks blank values and matches `d/y`.
+  An imported NUL character appears as `�`. Check the original before dialing.
 - Press Escape to dismiss an open dialog or menu first, then to clear search.
   Reload for other users’ changes. If search is disabled, browse the complete
   list and reload with JavaScript enabled. Scroll the table sideways for row
