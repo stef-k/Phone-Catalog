@@ -71,6 +71,8 @@ def standalone(status, *, guidance=None):
     if request.method == "POST" and outcome == "none":
         guidance = ABORTED
     retry = ""
+    if status == 503 and request.endpoint == "export_excel":
+        retry = '<a href="/export-to-excel">Δοκιμάστε ξανά</a>'
     if status == 500 and request.method in ("GET", "HEAD") and re.fullmatch(r"/(add|edit/-?[0-9]+)", request.path):
         retry = f'<a href="{escape(request.path)}">Φορτώστε ξανά τη φόρμα</a>'
     return (

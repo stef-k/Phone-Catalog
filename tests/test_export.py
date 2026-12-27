@@ -113,12 +113,19 @@ def test_export_faults_report_once_and_allow_retry(serving, monkeypatch):
     moved = db.path.rename(db.path.with_suffix(".offline"))
     failed = client.get(URL)
     assert failed.status_code == 503 and "Δοκιμάστε ξανά" in failed.text
+    with monkeypatch.context() as patch:
+        patch.setattr("app.export.render_template", fail)
+        fallback = client.get(URL)
+    assert fallback.status_code == 503 and "Content-Disposition" not in fallback.headers
+    assert f'href="{URL}">Δοκιμάστε ξανά</a>' in fallback.text
+    assert "επικοινωνήστε με τον διαχειριστή" in fallback.text
     assert not db.path.exists()
     moved.rename(db.path)
     with client.get(URL) as result:
         assert result.status_code == 200 and result.mimetype == XLSX
     reports = events(path)
-    assert [entry["phase"] for entry in reports] == ["sort", "workbook", "delivery", "read"]
+    assert [entry["phase"] for entry in reports] == ["sort", "workbook", "delivery", "read", "read"]
+    assert reports[-1]["reference"] in fallback.text
     assert all(entry["operation"] == "export_excel" and entry["write_outcome"] == "none" for entry in reports)
 
 
