@@ -1,7 +1,23 @@
 {% extends "base.html" %}
 {% import "components/feedback.html" as feedback with context %}
 {% block styles %}
-  <style>[data-search-cell] { white-space: pre-wrap; overflow-wrap: anywhere; }</style>
+  <style>
+    [data-search-cell] { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    /* Independent rows let the browser defer offscreen layout when a search restores thousands of matches. */
+    .directory, .directory thead, .directory tbody { display: block; }
+    .directory { min-width: 61rem; }
+    .directory tr:not([hidden]) {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) 9rem;
+    }
+    /* Avoid animated jumps to stale positions as deferred rows acquire their actual heights. */
+    :root { scroll-behavior: auto; }
+    #results tr {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 3.6rem;
+    }
+  </style>
 {% endblock %}
 {% block content %}
   <h1 id="directory-title">Τηλεφωνικός Κατάλογος</h1>
@@ -23,8 +39,9 @@
     <p class="alert alert-warning" id="search-unavailable">
       Η αναζήτηση δεν είναι διαθέσιμη. Φορτώστε ξανά τη σελίδα ή περιηγηθείτε στον πλήρη κατάλογο.
     </p>
+    <a class="btn btn-primary mb-3" href="{{ url_for('add') }}">Εισαγωγή Νέας Εγγραφής</a>
     <div class="table-responsive" tabindex="0" role="region" aria-labelledby="directory-title">
-      <table class="table table-striped" aria-labelledby="directory-title">
+      <table class="table table-striped directory" aria-labelledby="directory-title">
         <thead>
           <tr>
             <th scope="col">ΑΝΤΑΠΟΚΡΙΤΗΣ</th>
@@ -41,7 +58,7 @@
               {% for value in record[1:] %}
                 <td data-search-cell>{{ "Δ/Υ" if value is none or value == "" else value }}</td>
               {% endfor %}
-              <td></td>
+              <td><a class="btn btn-outline-primary btn-sm" href="{{ url_for('edit', raw_id=record['ID']) }}">Ενημέρωση</a></td>
             </tr>
           {% endfor %}
         </tbody>

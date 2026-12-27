@@ -1,0 +1,30 @@
+{% extends "starter_form.html" %}
+{% block title %}{{ submit }}{% endblock %}
+{% block introduction %}
+  <p>Ο ανταποκριτής και ο αριθμός είναι υποχρεωτικά πεδία. Τα υπόλοιπα πεδία είναι προαιρετικά.</p>
+{% endblock %}
+{% block fields %}
+  {% if error %}
+    <script>
+      if (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+        const summary = document.getElementById('form-error');
+        summary.tabIndex = -1;
+        summary.focus();
+      }
+    </script>
+  {% endif %}
+  {% if snapshot %}<input type="hidden" name="snapshot" value="{{ snapshot }}">{% endif %}
+  {% for name, label in fields.items() %}
+    {% set value = values[name] %}
+    {% set multiline = name == 'paratirisis' or '\n' in value %}
+    <div>
+      <label class="form-label" for="{{ name }}">{{ label }}</label>
+      {% if multiline %}<textarea rows="4"{% else %}<input type="text" value="{{ value }}"{% endif %}
+        class="form-control{% if name in invalid %} is-invalid{% endif %}" name="{{ name }}" id="{{ name }}"
+        {% if loop.index <= 2 %}required{% endif %}
+        {% if name in invalid %}aria-invalid="true" aria-describedby="form-error"{% endif %}>{% if multiline %}
+{{ value }}</textarea>{% endif %}
+    </div>
+  {% endfor %}
+  <p>Αν δεν λάβετε απάντηση, ελέγξτε τον κατάλογο πριν επαναλάβετε την αλλαγή.</p>
+{% endblock %}
