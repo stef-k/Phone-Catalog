@@ -423,3 +423,50 @@ run, attempt, artifact ID, size and ZIP hash. The immutable
 `Katalogos.zip` and `SHA256SUMS`. Only a successful push build on `main`
 can proceed to qualification. For a fresh candidate rerun **all** jobs,
 including upload, and repeat qualification. Verification never publishes.
+
+## Promote the verified Windows archive
+
+Use [Publish qualified Phone Catalog](../.github/workflows/publish.yml)
+only after completing the qualification record for a successful **push
+to main**. The build, release and deployment are separate decisions.
+Publishing makes a tag and a release. It does not update installations.
+
+1. Open **Actions → Phone Catalog verification**. Select the successful
+   main push at the commit currently on main. Check its current attempt
+   and the **Verified Windows archive** job summary. The upload step
+   must have run successfully in that attempt.
+2. Download the matching `Katalogos-windows-<run_id>-<run_attempt>`
+   artifact. Extract its two files into an empty folder. Compare
+   `Get-FileHash .\Katalogos.zip -Algorithm SHA256` to the summary and
+   `SHA256SUMS`. The latter must contain one lowercase digest, two spaces
+   and `Katalogos.zip`, followed by one LF. Keep both files unchanged.
+3. Record the commit, run, attempt, artifact ID, ZIP digest and acceptance
+   evidence together. Qualify this exact ZIP, including disconnected
+   Windows checks, before confirming. A hosted run alone is insufficient.
+   Missing or expired artifact? Obtain a fresh successful main push build
+   or rerun **all** jobs for the main push. Qualify the new artifact again.
+4. After publication approval, open **Actions → Publish qualified Phone
+   Catalog → Run workflow** and select **main**. Enter the unused version,
+   verification run ID, attempt, artifact ID and lowercase ZIP digest.
+   Use the digest of the inner `Katalogos.zip`. Confirm that the completed
+   qualification record matches those inputs. Dispatch once.
+5. The first stable rewrite version is `v2.0.0`. Use `vMAJOR.MINOR.PATCH`
+   or a suffix such as `v2.0.0-rc.1`. Tags beginning with `v0.` and tags
+   containing a hyphen produce prereleases. After success, check the tag
+   commit, release status and both downloadable files against the record.
+
+The read-only job verifies the candidate. Only the publish job receives
+write access. It downloads the same immutable artifact by ID, repeats
+validation, checks main immediately before creating the tag, then stages
+the two original files in a draft and publishes it. Neither job rebuilds
+the application. A moved main requires qualification at its new commit.
+
+If publication fails, stop. Review the workflow report and inspect the tag
+commit, published or draft release and any uploaded files in GitHub. Compare
+their digests with the qualification record. If the report could not read
+the state, verify it manually. Preserve all partial results for maintainer
+reconciliation. Do not retry automatically, overwrite assets or delete tags.
+
+The ordinary verification suite includes the offline checks in
+[`tests/test_promotion.py`](../tests/test_promotion.py). They simulate GitHub
+responses and publication failures without dispatching the manual workflow.
