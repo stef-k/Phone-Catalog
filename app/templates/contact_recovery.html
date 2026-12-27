@@ -16,6 +16,7 @@
     {% endfor %}
   {% endif %}
   <div class="d-flex flex-wrap gap-2">
+    {% if login %}<a class="btn btn-primary" href="/login">Είσοδος Διαχειριστή</a>{% endif %}
     {% if reopen is not none %}
       <a class="btn btn-primary" href="{{ url_for('edit', raw_id=reopen) }}">Ανοίξτε ξανά την εγγραφή</a>
     {% endif %}

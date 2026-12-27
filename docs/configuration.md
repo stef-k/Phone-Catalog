@@ -86,6 +86,44 @@ alike, cancel and use **Ενημέρωση** to inspect the other fields first.
 - If you lose the response or cannot confirm the result, check the directory
   before repeating the action. Contact the administrator if still unsure.
 
+## Recover from a failed request
+
+A success notice appears once after a confirmed change. Choose **Κλείσιμο**
+to dismiss it. The list keeps its filter. Errors and mixed notices stay
+visible until you navigate away. A later directory failure can appear below
+a successful save or a failed deletion. Read both messages. A broken or
+missing response can leave the outcome unknown. Check the directory before
+making any further changes, especially before adding a contact again.
+
+- If a form expires, sign in again and reopen it. The catalog discards
+  denied submissions. Reduce oversized submissions before trying again.
+- If an error page includes **Κωδικός αναφοράς**, give that reference to
+  the administrator. Two failures can have separate references. Without a
+  reference, describe the action and approximate time. Keep contact details
+  and passwords private.
+- A plain Greek recovery page can appear if the normal page cannot load.
+  Follow its link back to the directory. If the catalog is unavailable,
+  ask the administrator to check the data folder before trying again.
+
+### Look up a reference
+
+On the computer running the server, search the active data folder under
+`logs/application.log` and the rotated files `application.log.1` and
+`application.log.2` for the exact reference. Each line is a JSON event.
+Check its time, operation, status and `write_outcome`. A `committed` entry
+means the write finished even if building the response failed. Treat
+`unknown` as a reason to check the records before deciding how to proceed.
+An ordinary successful read or local search creates no event.
+
+The starter rotates the log at 1 MiB and retains two backups by default.
+Keep the folder private and writable by the serving account. On Windows,
+restrict access with folder permissions. Use ordinary local files without
+links or junctions. Keep `features.logging=true` and choose `INFO` (default)
+or `DEBUG` for `logging.level`. If writing fails, check the server console
+or captured standard error for an event with `fallback=true`. If neither
+destination works there may be no reference. Repair the folder or free
+space and check the next event. Early startup failures use the console.
+
 ## Run the source checks
 
 Use Windows x64, Python 3.12 and PowerShell from the checkout root.
@@ -136,7 +174,9 @@ Use **Αποσύνδεση** before leaving a shared computer. Closing the brows
 or restarting the server can leave a session active. The default lifetime
 is 20 minutes. Ordinary reads do not extend it. Saving session changes,
 including adding or consuming a notification, can renew it. Closing a
-notice on the page does not renew access.
+notice on the page does not renew access. A `HEAD` request for the directory
+or a contact form checks rendering without consuming pending notices or
+extending the session.
 
 ## Password setup and recovery
 
