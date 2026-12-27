@@ -15,7 +15,17 @@
 id = "app-e0b86649bc47"
 # Application display name. Non-empty string; administrators may override it.
 name = "Τηλεφωνικός Κατάλογος"
+# The catalog requires Greek labels ("el").
+locale = "el"
 
 [features]
-# true enables private rotating application diagnostics. false leaves console behavior unchanged.
+# Required for the single administrator password. Keep true.
+authentication = true
+# Required for rotating application diagnostics. Keep true.
 logging = true
+
+[authentication]
+# Guests can always browse the directory. Keep false.
+require_login = false
+# Session lifetime in minutes (1–1440).
+session_minutes = 20
