@@ -60,7 +60,7 @@ def standalone(status):
     if request.method == "POST" and outcome == "none":
         guidance = ABORTED
     retry = ""
-    if request.method in ("GET", "HEAD") and request.endpoint in ("add", "edit"):
+    if status == 500 and request.method in ("GET", "HEAD") and re.fullmatch(r"/(add|edit/-?[0-9]+)", request.path):
         retry = f'<a href="{escape(request.path)}">Φορτώστε ξανά τη φόρμα</a>'
     return (
         '<!doctype html><html lang="el"><meta charset="utf-8"><title>Σφάλμα</title>'
@@ -68,6 +68,24 @@ def standalone(status):
         f'{escape(with_reference(guidance))}</p>{retry} '
         '<a href="/">Επιστροφή στον κατάλογο</a></html>', status
     )
+
+
+def _unexpected(error):
+    if hasattr(request, "catalog_reference"):
+        # A previous failure was already reported, even if its template failed.
+        status = request.catalog_status
+        return standalone(status if 400 <= status < 500 else 500)
+    draft = getattr(request, "catalog_draft", None)
+    if draft and getattr(request, "catalog_write", "none") in ("none", "rolled_back"):
+        report("ERROR", "write", "failed", 500, error)
+        fields, values = draft
+        try:
+            return render_template("contact_recovery.html", message=with_reference(ABORTED),
+                                   fields=fields, values=values, reopen=None), 500
+        except Exception:
+            return standalone(500)
+    report("ERROR", "render", "failed", 500, error)
+    return standalone(500)
 
 
 def protected(view):
@@ -79,9 +97,7 @@ def protected(view):
         except HTTPException:
             raise
         except Exception as error:
-            report("ERROR", "render", "failed", 500, error)
-            status = request.catalog_status
-            return standalone(status if 400 <= status < 500 else 500)
+            return _unexpected(error)
         if getattr(response, "status_code", None) == 302:
             report("INFO", "access", "login_redirect", 302)
         return response

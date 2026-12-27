@@ -8,7 +8,6 @@ from .records import (
     MissingRecord, StaleRecord, WriteFailure, delete_record, display_value, fetch_record, line_endings,
     read_records, record_id, save_record, submitted_snapshot,
 )
-
 from .recovery import ABORTED, COMMITTED, STORAGE, UNKNOWN, busy, report, with_reference
 
 FIELDS = {
@@ -31,7 +30,8 @@ def _form(key, values, snapshot=None, *, status=200, error=None, invalid=()):
 
 def _recovery(status, message, values=None, reopen=None):
     return render_template(
-        "contact_recovery.html", message=with_reference(message) if status >= 500 else message, fields=FIELDS, values=values, reopen=reopen,
+        "contact_recovery.html", message=with_reference(message) if status >= 500 else message,
+        fields=FIELDS, values=values, reopen=reopen,
     ), status
 
 
@@ -62,7 +62,7 @@ def edit(raw_id):
 
 def _submit(key):
     values = {name: line_endings(request.form.get(name, "")) for name in FIELDS}
-    request.catalog_draft = values
+    request.catalog_draft = (FIELDS, values)
     snapshot = None if key is None else submitted_snapshot()
     if key is not None and snapshot is None:
         report("WARNING", "validation", "invalid_snapshot", 400)
