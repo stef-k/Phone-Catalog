@@ -49,9 +49,9 @@ def convert_and_import(folder, data, fixture_dir):
 
 
 @contextmanager
-def serve(folder, url):
+def serve(folder, url, *, env=None):
     # Exercise the default data directory and start from outside the extracted tree.
-    process = subprocess.Popen([folder / "Katalogos.exe", "--scheduled"], cwd=folder.parent,
+    process = subprocess.Popen([folder / "Katalogos.exe", "--scheduled"], cwd=folder.parent, env=env,
                                stdin=subprocess.DEVNULL)
     try:
         until = time.monotonic() + 30

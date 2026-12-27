@@ -101,3 +101,16 @@ jobs:
         env:
           CATALOG_RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: python -m pytest -q -s tests/check_hosted.py
+      - name: Fetch the original Windows package for comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download 1.0.1 --pattern Katalogos.zip --dir legacy
+      - run: python -m playwright install --only-shell chromium
+      - name: Capture the 5000-row guest pages and local assets
+        run: python -m pytest -q tests/capture_search.py
+      - name: Preserve reference desktop inputs separately
+        uses: actions/upload-artifact@v4
+        with:
+          name: Search-captures-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/search-captures/
+          if-no-files-found: error
