@@ -7,3 +7,6 @@ core/ui/tiptap-LICENSES.txt -text
 
 # Preserve the complete legacy SQLite fixture, including the empty WAL.
 tests/fixtures/katalogos.sqlite* -text
+
+# Use Windows command file line endings even when checkout conversion is disabled.
+*.cmd text eol=crlf

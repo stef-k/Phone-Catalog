@@ -1,4 +1,4 @@
-"""One entry point for source and frozen Windows/Linux builds."""
+"""Run Phone Catalog from source or the Windows package."""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ from pathlib import Path
 
 from app import register_routes, require_catalog_settings
 from app.legacy_import import import_sqlite
-from app.storage import check_installation, check_location
+from app.storage import check_installation, check_location, validate_managed
 from core.bootstrap import create_app
 from core.config import ConfigError, example_text, load_settings
 from core.console import announce
@@ -33,6 +33,7 @@ def _parse_args(argv):
 
     parser.add_argument("--data-dir", type=Path, help="Absolute path for settings and persistent data")
     parser.add_argument("--non-interactive", action="store_true", help="Suppress prompts and browser launch")
+    parser.add_argument("--scheduled", action="store_true", help="Serve unattended from Task Scheduler")
     browser = parser.add_mutually_exclusive_group()
     browser.add_argument("--open-browser", action="store_const", const=True,
                          help="Open the browser for this server run only (interactive only)")
@@ -43,10 +44,14 @@ def _parse_args(argv):
     commands.add_argument("--set-password", action="store_true", help="Set or rotate the password locally while the server is stopped")
     commands.add_argument("--backup", action="store_true", help="Back up the catalog database")
     args = parser.parse_args(argv)
-    if args.open_browser is not None and (args.check_config or args.set_password or args.backup):
+    maintenance = args.check_config or args.set_password or args.backup
+    if args.scheduled and maintenance:
+        parser.error("--scheduled is only available when starting the server")
+    args.non_interactive = args.non_interactive or args.scheduled
+    if args.open_browser is not None and maintenance:
         parser.error("--open-browser and --no-browser are only available when starting the server")
     if args.non_interactive and args.open_browser:
-        parser.error("--open-browser conflicts with --non-interactive")
+        parser.error("--open-browser conflicts with --non-interactive or --scheduled")
     if args.non_interactive and args.set_password:
         parser.error("--set-password requires interactive input")
     return args
@@ -77,7 +82,9 @@ def main(argv: list[str] | None = None) -> int:
             announce("Password set. Restart the server to apply it and invalidate prior sessions.")
         elif args.backup:
             check_installation(settings)
-            announce(f"Verified business backup: {Database(settings).backup()}")
+            database = Database(settings)
+            validate_managed(database)
+            announce(f"Verified business backup: {database.backup()}")
         elif args.check_config:
             example_text(settings.defaults, root=settings.resource_dir)
             create_app(settings, check_only=True, register=register_routes)
@@ -87,6 +94,11 @@ def main(argv: list[str] | None = None) -> int:
             run(settings, allow_prompt=not args.non_interactive, open_browser=args.open_browser)
     except (ConfigError, OSError, sqlite3.Error) as exc:
         cause = getattr(exc, "sqlite_errorname", "SQLite") if isinstance(exc, sqlite3.Error) else str(exc)
+        if args.backup:
+            announce(f"Το αντίγραφο ασφαλείας απέτυχε: {cause}\n"
+                     "Κρατήστε το προηγούμενο αντίγραφο. Ελέγξτε τη διαδρομή, τον χώρο και τα δικαιώματα.",
+                     error=True)
+            return 2
         announce(f"Η εκκίνηση απέτυχε: {cause}\n"
                  "Διατηρήστε τα αρχεία. Ελέγξτε τη θύρα και τον φάκελο δεδομένων πριν δοκιμάσετε ξανά. "
                  "Επαναφέρετε πλήρες επαληθευμένο αντίγραφο ή επιλέξτε νέο εγγράψιμο φάκελο με --data-dir.",
