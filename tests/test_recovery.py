@@ -51,6 +51,24 @@ def test_pre_view_errors_keep_status_headers_and_one_event(serving, monkeypatch)
     assert events(path)[-1]["reference"] in response.text and rows(db) == []
 
 
+def test_head_checks_rendering_without_consuming_notice_or_renewing_session(serving, monkeypatch):
+    client, db, path = serving
+    assert client.post("/add", data=dict(CONTACT, _csrf=login(client))).status_code == 303
+    for url in ("/", "/add", "/edit/1"):
+        response = client.head(url)
+        assert response.status_code == 200 and not response.data and "Set-Cookie" not in response.headers
+
+    assert "Η εγγραφή ολοκληρώθηκε" in client.get("/").text
+
+    monkeypatch.setattr(client.application.jinja_env, "get_template", broken)
+    response = client.head("/")
+    assert not response.data and response.status_code == client.get("/").status_code == 500
+    db.path.rename(db.path.with_suffix(".offline"))
+    response = client.head("/")
+    assert not response.data and response.status_code == client.get("/").status_code == 500
+    assert [event["phase"] for event in events(path)] == ["write", "render", "render", "read", "read"]
+
+
 def test_response_failure_after_commit_and_failed_redirected_read(serving, monkeypatch):
     client, db, path = serving
     data = dict(CONTACT, _csrf=login(client), antapokritis="private name")

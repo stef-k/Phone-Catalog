@@ -4,7 +4,7 @@ from html import escape
 import re
 import sqlite3
 
-from flask import render_template, request
+from flask import render_template, request, session
 from werkzeug.exceptions import HTTPException
 
 from core.config import ConfigError
@@ -25,6 +25,14 @@ def operation():
         return "list" if request.path == "/" else "add"
     match = re.fullmatch(r"/(edit|delete)/[^/]+", request.path)
     return match[1] if match else None
+
+
+def preserve_head_session(response):
+    """Render the usual layout, but leave its consumed notices in the browser cookie."""
+    if request.method == "HEAD" and operation():
+        # The starter disables automatic renewal. Skip saving this read-only request.
+        session.modified = False
+    return response
 
 
 def busy(error):

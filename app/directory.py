@@ -28,19 +28,15 @@ def ordered_records():
 
 
 def directory():
-    """Check storage on HEAD as well, without consuming pending notices."""
+    """Render for GET and HEAD so both detect storage and presentation failures."""
     try:
         records = ordered_records()
     except STORAGE as error:
         report("WARNING" if busy(error) else "ERROR", "read", "failed", 503, error)
-        if request.method == "HEAD":
-            return "", 503
         message = with_reference("Ο κατάλογος δεν είναι διαθέσιμος αυτή τη στιγμή.")
         return render_template("directory.html", unavailable=message), 503
 
-    if request.method == "HEAD":
-        return "", 200
     notices = get_flashed_messages(with_categories=True)
-    dismissible = bool(notices) and all(category == "success" for category, _ in notices)
+    dismissible = request.method == "GET" and bool(notices) and all(category == "success" for category, _ in notices)
     return render_template("directory.html", records=records, record_snapshot=record_snapshot,
                            starter_flash_dismissible=dismissible)

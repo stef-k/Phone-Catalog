@@ -174,7 +174,9 @@ Use **Αποσύνδεση** before leaving a shared computer. Closing the brows
 or restarting the server can leave a session active. The default lifetime
 is 20 minutes. Ordinary reads do not extend it. Saving session changes,
 including adding or consuming a notification, can renew it. Closing a
-notice on the page does not renew access.
+notice on the page does not renew access. A `HEAD` request for the directory
+or a contact form checks rendering without consuming pending notices or
+extending the session.
 
 ## Password setup and recovery
 

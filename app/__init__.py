@@ -6,7 +6,7 @@ from core.presentation import require_templates
 
 from .directory import directory
 from .editor import add, delete, edit
-from .recovery import http_error, protected
+from .recovery import http_error, preserve_head_session, protected
 from .storage import validate_managed
 
 
@@ -50,5 +50,6 @@ def register_routes(app):
     app.add_url_rule("/add", view_func=protected(add), methods=("GET", "POST"))
     app.add_url_rule("/edit/<raw_id>", view_func=protected(edit), methods=("GET", "POST"))
     app.add_url_rule("/delete/<raw_id>", view_func=protected(delete), methods=("POST",))
+    app.after_request(preserve_head_session)
     for status in (400, 403, 404, 405, 413):
         app.register_error_handler(status, http_error)
