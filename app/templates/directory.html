@@ -15,6 +15,7 @@
     <p>Αν το πρόβλημα επιμένει, επικοινωνήστε με τον διαχειριστή.</p>
     <a class="btn btn-primary" href="{{ url_for('directory') }}">Δοκιμάστε ξανά</a>
   {% else %}
+    <script type="module" src="/static/search.js"></script>
     <label class="form-label" for="search">Αναζήτηση στον κατάλογο</label>
     <input class="form-control" type="text" id="search" placeholder="Αναζήτηση..."
            aria-describedby="search-help search-unavailable" disabled>
