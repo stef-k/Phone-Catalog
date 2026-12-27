@@ -2,6 +2,7 @@
 from contextlib import closing, contextmanager
 import os
 from pathlib import Path
+import re
 import shutil
 import socket
 import sqlite3
@@ -123,13 +124,21 @@ def check_offline_help(browser, folder):
     page.goto((folder / "Help.html").as_uri())
     assert "Τηλεφωνικός Κατάλογος" in page.locator("h1").first.inner_text()
     assert page.locator("a[href^='#']").evaluate_all(
-        "links => links.every(a => document.getElementById(a.hash.slice(1)))"
+        "links => links.every(a => document.getElementById(decodeURIComponent(a.hash.slice(1))))"
     )
     page.locator('header a[href="#en"]').click()
     assert "Phone Catalog" in page.locator("#en h1").inner_text()
     page.locator('#en a[href="#access-en"]').first.click()
     assert page.url.endswith("#access-en")
     assert "AccessMigration.exe" in page.locator("#access").inner_text()
+    for label, heading in (
+        ("Scheduler step 4", "Stop the scheduled task"),
+        ("βήμα 4 του Χρονοπρογραμματιστή", "Διακοπή της προγραμματισμένης εργασίας"),
+        ("backup and restore", "Back up and restore a 2.0 installation"),
+        ("οδηγίες για αντίγραφα ασφαλείας και επαναφορά", "Αντίγραφο ασφαλείας και επαναφορά 2.0"),
+    ):
+        page.get_by_role("link", name=label, exact=True).click()
+        assert page.locator(":target").inner_text() == heading
     page.close()
 
 
@@ -146,7 +155,7 @@ def browser_check(folder, url):
         page.locator("#search").fill("angelos")
         assert page.locator("[data-search-row]:visible").get_attribute("data-record-id") == "0"
         assert not page.locator("[data-starter-confirm]").count()
-        page.locator('a[href="/edit/0"]').click()
+        page.get_by_role("link", name=re.compile(r"^Ενημέρωση.*Άγγελος.*\+30 210")).click()
         page.wait_for_url(url + "login")
         page.locator("#password").fill(PASSWORD)
         page.locator("#password").press("Enter")
@@ -157,7 +166,7 @@ def browser_check(folder, url):
         page.locator("#search").fill("dokimi")
         target = page.locator("[data-search-row]:visible")
         assert target.get_attribute("data-record-id") == "24"
-        target.locator("[data-starter-confirm]").click()
+        target.get_by_role("button", name=re.compile(r"^Διαγραφή.*Δοκιμή.*003")).click()
         description = page.locator("#starter-confirm-description").inner_text()
         assert "Δοκιμή" in description and "003" in description
         with page.expect_navigation():
@@ -176,12 +185,16 @@ def browser_check(folder, url):
         assert summary.evaluate("el => el !== document.activeElement")
         page.goto(url)
         page.locator("#search").fill("no matches")
+        no_matches = page.get_by_text("Δεν βρέθηκαν εγγραφές.", exact=True)
+        assert no_matches.is_visible()
         with page.expect_download() as downloading:
             page.locator('a[href="/export-to-excel"]').click()
         download = downloading.value
         assert download.suggested_filename == "katalogos.xlsx"
         with download.path().open("rb") as file, closing(load_workbook(file)) as book:
             assert [r[0] for r in list(book.active.values)[1:]] == [0, -1, 23]
+        page.locator("#search").press("Escape")
+        assert no_matches.is_hidden() and page.locator("[data-search-row]:visible").count() == len(ROWS)
         page.locator('form[action="/logout"] button').click()
         page.wait_for_url(url + "login")
         page.goto(url)
