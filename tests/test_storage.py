@@ -159,3 +159,23 @@ def test_sidecar_and_wrong_filename(launch):
         settings.write('[database]\nfilename = "other.db"\n')
     assert main.main([]) == 2
     assert db.path.exists() and not (directory / "other.db").exists()
+
+
+def test_cancelled_or_invalid_password_reset_preserves_credentials(launch, monkeypatch):
+    directory, db = launch
+    assert main.main(["--set-password"]) == 0
+    original = (directory / "auth.json").read_bytes()
+    password = "Another disposable password"
+    for pair in [(None,), (password, None), (password, "mismatch"), ("short",) * 2, ("x" * 1025,) * 2]:
+        inputs = iter(pair)
+
+        def read(prompt):
+            answer = next(inputs)
+            if answer is None:
+                raise KeyboardInterrupt
+            return answer
+
+        monkeypatch.setattr(security.getpass, "getpass", read)
+        assert main.main(["--set-password"]) == 2
+        assert (directory / "auth.json").read_bytes() == original
+        assert not db.path.exists() and not (directory / SETUP_LOCK).exists()
