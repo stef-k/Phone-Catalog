@@ -28,41 +28,47 @@ def _require_file(path):
         raise ConfigError(f"Λείπει ή δεν είναι κανονικό αρχείο: {path.name}")
 
 
+def _check_database_files(database, names):
+    directory = database.settings.data_dir
+    _require_file(database.marker)
+    _require_file(database.path)
+    if read_utf8(database.marker).strip() != database.path.name:
+        raise ConfigError("Επαναφέρετε το αρχικό database.filename στο settings.toml.")
+    for name in names:
+        if name.endswith(_SIDECARS):
+            _require_file(directory / name)
+            if name.rsplit("-", 1)[0] != database.path.name:
+                raise ConfigError("Βρέθηκαν ξένα βοηθητικά αρχεία SQLite.")
+
+
 def check_installation(settings, *, password_only=False):
     """Refuse partial installations before run, or inside a password-only reservation."""
     directory = settings.data_dir
     names = {p.name for p in directory.iterdir()} if directory.exists() else set()
     if password_only:
         names.discard(SETUP_LOCK)
-    if "settings.toml" in names:
-        _require_file(directory / "settings.toml")
-    if names <= {"settings.toml"}:
+    if not names:
+        return
+    _require_file(directory / "settings.toml")
+    if names == {"settings.toml"}:
         return
 
     database = Database(settings)
     prepared = names - {"settings.example.toml"} == _PREPARED
     if prepared and "settings.example.toml" in names:
         _require_file(directory / "settings.example.toml")
-    for name in ("settings.toml", ".initialized", ".auth-initialized"):
+    for name in (".initialized", ".auth-initialized"):
         _require_file(directory / name)
     # load_settings already checked the application identity when present.
     if read_utf8(directory / ".auth-initialized").strip() != "1":
         raise ConfigError("Μη έγκυρο αρχείο .auth-initialized.")
     if not prepared:
-        _require_file(database.marker)
-        _require_file(database.path)
-        if read_utf8(database.marker).strip() != database.path.name:
-            raise ConfigError("Επαναφέρετε το αρχικό database.filename στο settings.toml.")
-        for name in names:
-            if name.endswith(_SIDECARS):
-                _require_file(directory / name)
-                if name.rsplit("-", 1)[0] != database.path.name:
-                    raise ConfigError("Βρέθηκαν ξένα βοηθητικά αρχεία SQLite.")
+        _check_database_files(database, names)
+    auth = directory / "auth.json"
+    if auth.exists() or auth.is_symlink():
+        _require_file(auth)
     if password_only and not prepared:
         # Only a complete managed installation permits recovery of missing/invalid credentials.
-        auth = directory / "auth.json"
-        if auth.exists() or auth.is_symlink():
-            _require_file(auth)
         database.check_existing(reserved=True)
         validate_managed(database)
     else:
