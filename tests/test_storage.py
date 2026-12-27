@@ -179,3 +179,49 @@ def test_cancelled_or_invalid_password_reset_preserves_credentials(launch, monke
         assert main.main(["--set-password"]) == 2
         assert (directory / "auth.json").read_bytes() == original
         assert not db.path.exists() and not (directory / SETUP_LOCK).exists()
+
+
+def test_scheduled_startup_and_browser_policy(launch, monkeypatch, capsys):
+    directory, db = launch
+    active = directory / "settings.toml"
+    original = active.read_bytes() + b'open_browser = true\n'
+    active.write_bytes(original)
+    for conflict in ("--set-password", "--backup", "--check-config", "--open-browser"):
+        with pytest.raises(SystemExit) as failure:
+            main.main(["--scheduled", conflict])
+        assert failure.value.code == 2
+    assert main.main(["--scheduled"]) == 2
+    assert list(directory.iterdir()) == [active]
+    assert main.main(["--no-browser"]) == 0
+    assert main.main(["--scheduled"]) == main.main(["--non-interactive"]) == 0
+
+    opened = []
+
+    def unavailable(url):
+        assert db.path.exists() and not (directory / SETUP_LOCK).exists()
+        opened.append(url)
+        raise OSError("No browser")
+
+    monkeypatch.setattr(server.webbrowser, "open", unavailable)
+    monkeypatch.setattr(server, "_launch_browser", server._open_browser)
+    assert main.main([]) == 0
+    assert opened == [f"http://127.0.0.1:{db.settings.values['server']['port']}/"]
+    assert "Open the printed URL manually" in capsys.readouterr().out
+    assert active.read_bytes() == original
+
+
+def test_backup_failure_preserves_previous_snapshot(launch, monkeypatch):
+    directory, db = launch
+    assert main.main([]) == 0
+    args = ["--backup", "--non-interactive"]
+    assert main.main(args) == 0
+    previous, = (directory / "backups").iterdir()
+    original = previous.read_bytes()
+
+    def fail_publication(*args):
+        raise OSError("Disk full")
+
+    monkeypatch.setattr(database.os, "link", fail_publication)
+    assert main.main(args) == 2
+    assert list(previous.parent.iterdir()) == [previous]
+    assert previous.read_bytes() == original
