@@ -110,6 +110,7 @@ def inspect_conversion(page, url, database):
         page.locator("#theme").select_option(theme)
         for key, *fields in ROWS:
             page.locator(f'a[href="/edit/{key}"]').click()
+            page.wait_for_url(url + f"edit/{key}")
             assert page.locator("html").get_attribute("data-bs-theme") == theme
             for name, value in zip(controls, fields, strict=True):
                 assert page.locator("#" + name).input_value() == (value or "").replace("\r\n", "\n")

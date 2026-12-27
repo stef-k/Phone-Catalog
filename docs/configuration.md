@@ -415,7 +415,8 @@ An archive over 40 MiB warrants size review.
 
 The explicit package check extracts into a temporary Greek path, runs
 the converter with a real synthetic Access file, imports it using the
-packaged server and exercises the interface, restart and backup. A failure
+packaged server and inspects all converted fields in both themes without
+saving. It then exercises editing, restart and backup. A failure
 blocks distribution. Compare the ZIP hash with `SHA256SUMS` before using
 the archive. Browser tooling is only needed on the verification machine.
 
@@ -426,6 +427,31 @@ run, attempt, artifact ID, size and ZIP hash. The immutable
 `Katalogos.zip` and `SHA256SUMS`. Only a successful push build on `main`
 can proceed to qualification. For a fresh candidate rerun **all** jobs,
 including upload, and repeat qualification. Verification never publishes.
+
+## Check the hosted rehearsal
+
+After upload, the `rehearse` job uses a fresh GitHub-hosted Windows runner.
+It downloads by artifact ID into `release` and compares the ZIP with both
+the build job’s SHA-256 and `SHA256SUMS`. The workflow runs
+`python -m pytest -q -s tests/check_hosted.py` against disposable copies
+in Greek paths with spaces. Review both jobs before recording a pass.
+
+- The desktop launcher opens the imported 1.0.1 fixture. A browser probe
+  records the requested URL once. Scheduled operation must suppress that
+  request even with `open_browser = true`.
+- [The task check](../tests/check_scheduler.ps1) registers a temporary
+  on-demand task for the runner account, starts the scheduled launcher,
+  checks a known record and the listener process, and tests duplicate
+  prevention, disable, stop, re-enable and restart. It removes its task
+  during cleanup. Never use this script on a deployment.
+- The check restores a private backup, adds a record to the original
+  installation and makes a fresh backup for the final switch. It verifies
+  records, sign-in and export after restore and again on rollback.
+
+This job uses test tooling and prepared credentials. Manual first launch,
+disconnected operation and desktop double-click behavior still need the
+clean-machine checks below. A scheduled start on a hosted runner cannot
+demonstrate a reboot or the permissions of a particular office account.
 
 ## Qualify the downloaded candidate
 
