@@ -1,6 +1,8 @@
 """Render the packaged guides into a browser-readable manual at build time."""
+import re
 from pathlib import Path
 from posixpath import dirname, join, normpath
+from urllib.parse import unquote
 
 from jinja2 import Environment
 from markdown_it import MarkdownIt
@@ -18,10 +20,13 @@ def _link(source, href, language):
     """Keep guide links inside the manual and rebase remaining file links."""
     if href.startswith(("https://", "http://")):
         return href
-    path = normpath(join(dirname(source), href))
+    file, _, section = href.partition("#")
+    path = normpath(join(dirname(source), file)) if file else source
     if path in ("LICENSE", "settings.example.toml"):
         return path
     target = PAGES[path]
+    if section:
+        return f"#{target}-{unquote(section)}"
     if target in ("upgrade", "access"):
         target += "-" + language
     return "#" + target
@@ -35,10 +40,12 @@ def _page(package, source, key):
     for index, token in enumerate(tokens):
         if token.type == "heading_open" and token.tag in ("h2", "h3"):
             title = tokens[index + 1].content
-            anchor = f"{key}-{index}"
+            # Mirror the plain Markdown headings and scope IDs to the source file.
+            slug = re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
             if title in LANGUAGES:
                 language = LANGUAGES[title]
-                anchor = f"{key}-{language}"
+                slug = language
+            anchor = f"{key}-{slug}"
             token.attrSet("id", anchor)
             topics.append((anchor, title, language))
         if token.nesting == 1 and token.level == 0:

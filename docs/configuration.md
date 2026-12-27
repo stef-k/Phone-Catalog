@@ -425,6 +425,10 @@ the build. Keep the `Ελληνικά` and `English` section headings in both
 bilingual files so links open the right language. The two top-level
 READMEs introduce the product and point to the guides.
 
+Link to named tasks with the Markdown heading fragment, for example
+`guide.md#stop-the-scheduled-task`. Use unique plain-text headings in
+each file. Update links in both languages when renaming a heading.
+
 After extracting the ZIP, open `Help.html` directly in a browser with
 the server stopped. Check both languages, topic links, tables and commands.
 The packaged browser check also opens the file with networking and

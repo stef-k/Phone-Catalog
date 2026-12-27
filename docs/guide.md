@@ -11,11 +11,11 @@ offline use. Ordinary use requires no Python, SQLite or Office installation.
 
 | Your starting point | What to do |
 | --- | --- |
-| Your office already runs the catalog | Open the address provided by the administrator. Skip installation and go to **Find a contact**. |
+| Your office already runs the catalog | Open the address provided by the administrator. Skip installation and go to [Find a contact](#find-a-contact). |
 | No records yet | Follow the steps below. |
-| Access `.mdb` | Start with the [converter](../migration/README.md) and follow [legacy import](../UPGRADE.md). |
-| Phone Catalog 1.0.1 | [Import a complete stopped SQLite copy](../UPGRADE.md). |
-| A 2.0 installation or backup | [Restore the matching files together](../UPGRADE.md). Never import a managed backup. |
+| Access `.mdb` | Start with the [converter](../migration/README.md) and follow [legacy import](../UPGRADE.md#from-access-or-sqlite-101). |
+| Phone Catalog 1.0.1 | [Import a complete stopped SQLite copy](../UPGRADE.md#from-access-or-sqlite-101). |
+| A 2.0 installation or backup | [Restore the matching files together](../UPGRADE.md#back-up-and-restore-a-20-installation). Never import a managed backup. |
 
 1. Get `Katalogos.zip` and `SHA256SUMS` from the same [release](https://github.com/stef-k/Phone-Catalog/releases).
    In PowerShell compare `Get-FileHash .\Katalogos.zip -Algorithm SHA256` with the
@@ -54,14 +54,16 @@ Spaces inside a query and punctuation count, so `00123` misses 001-23.
 Blank fields appear as `Δ/Υ` and match `d/y`. An imported NUL character
 appears as `�`. Check the original before dialing.
 
-- **No matches?** Press Escape in the search field to clear the filter.
-  Reload the page to see other users’ changes. If search is disabled,
-  browse the full list and reload with JavaScript enabled.
-- **Only two columns on your phone?** Swipe left across the table to see
+- **Δεν βρέθηκαν εγγραφές.** No contact matches your search. Press Escape
+  to clear the filter.
+- **Ο κατάλογος είναι κενός.** The directory has no records yet.
+- **Missing a recent change?** Reload the page to see other users’ changes.
+  If search is disabled, browse the full list and reload with JavaScript enabled.
+- **Some columns out of view?** Scroll horizontally in the table to see
   the remaining fields and the row actions. On a keyboard use Tab to
   reach **Ενημέρωση**.
-- **Menu and appearance.** Use the menu button to open and close mobile
-  navigation. Escape can clear the filter while that menu stays open.
+- **Menu and appearance.** In a narrow window, use the menu button to open
+  and close navigation. Escape can clear the filter while that menu stays open.
   Open the menu for **Είσοδος** (sign in) and **Θέμα** (theme).
   Choose **Φωτεινό** (light), **Σκούρο** (dark) or **Αυτόματο** to follow
   your device setting.
@@ -76,13 +78,16 @@ appears as `�`. Check the original before dialing.
 - Discard an incomplete download and request a new one. It can include newer
   changes. For error 422, ask the administrator to check for unsupported XML
   characters or cells exceeding 32,767 UTF-16 units. Filtering cannot help.
-  See [manual Access CSV transfer](../UPGRADE.md). Neither format is a backup.
+  See [manual Access CSV transfer](../UPGRADE.md#optional-csv-transfer-to-access). Neither format is a backup.
 
 ## Change contacts
 
 Choose **Είσοδος** and enter only the password. Guest Add and Edit links lead to
 sign-in. After signing in, select the action again. After five failed attempts
 in one minute, wait a minute before retrying.
+
+For screen reader users, the labels for **Ενημέρωση** and **Διαγραφή**
+include the contact’s short name and phone number.
 
 - **Εισαγωγή Νέας Εγγραφής** adds a record. **Ενημέρωση** opens an existing
   record. Short name and phone are required. Leading zeros, punctuation and
@@ -108,7 +113,7 @@ it. After expiry sign in and reopen the form. Rejected drafts may be lost.
 
 ## Back up or move a catalog
 
-Follow [backup and restore](../UPGRADE.md) to protect your data, move to a
+Follow [backup and restore](../UPGRADE.md#back-up-and-restore-a-20-installation) to protect your data, move to a
 new PC or return to an earlier installation. For a legacy Access database,
 read the [converter instructions](../migration/README.md) before the move.
 Keep your original files until you have tested the new installation.
@@ -154,11 +159,11 @@ Complete setup interactively and stop the desktop server. Use one startup
 task under a standard local account with batch logon, read/execute on the
 program and Modify on the data folder.
 
-**Upgrading from 1.0.1?** Follow the [offline upgrade steps](../UPGRADE.md)
+**Upgrading from 1.0.1?** Follow the [offline upgrade steps](../UPGRADE.md#from-access-or-sqlite-101)
 before copying any data. The online backup command requires 2.0.
 
 **Existing 2.0 task using CMD?** Finish edits, freeze writes and take a
-[verified backup](../UPGRADE.md). Note the listener PID as in step 3. Disable
+[verified backup](../UPGRADE.md#back-up-and-restore-a-20-installation). Note the listener PID as in step 3. Disable
 and end the old task, then verify shutdown as in steps 4–5. Windows can
 end only the command host and leave its child running. Once stopped,
 replace the action in the same task as below. Keep `run-scheduled.cmd`
@@ -182,8 +187,11 @@ for compatible scripts. Scheduler needs to control the executable directly.
    `open_browser = true`. Use the executable directly for maintenance.
 3. Enable and start the task. Check a known entry. Start again and verify only one
    server. Before stopping, finish edits, freeze writes and take a
-   [verified backup](../UPGRADE.md). In Resource Monitor under **Network →
+   [verified backup](../UPGRADE.md#back-up-and-restore-a-20-installation). In Resource Monitor under **Network →
    Listening Ports**, note the PID of `Katalogos.exe` on your configured port.
+
+### Stop the scheduled task
+
 4. Disable and end the task. Wait up to 45 seconds. If the listener
    remains, check the known entry and the same port and PID again.
    In Task Manager under **Details**, verify the user name matches the
@@ -213,7 +221,7 @@ for compatible scripts. Scheduler needs to control the executable directly.
   verify the destination before confirming creation. Stop every process using
   the folder before inspecting `.starter-setup.lock`. Remove only a confirmed
   abandoned lock. For inconsistent markers or damaged storage, [restore a
-  complete set](../UPGRADE.md). Never create markers or discard journals to force startup.
+  complete set](../UPGRADE.md#back-up-and-restore-a-20-installation). Never create markers or discard journals to force startup.
 - **Reporting a problem.** Give the administrator the **Κωδικός αναφοράς** if shown. Search private
   `logs\application.log` under the data folder and its two older files
   (`.1` and `.2`, rotation at 1 MiB by default). Without a reference use
