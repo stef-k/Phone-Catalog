@@ -6,6 +6,7 @@ from flask import get_flashed_messages, render_template, request
 
 from core.config import ConfigError
 from core.database import get_database
+from core.helpers import record_snapshot
 
 
 def _short_name_key(record):
@@ -39,4 +40,5 @@ def directory():
         return "", 200
     notices = get_flashed_messages(with_categories=True)
     dismissible = bool(notices) and all(category == "success" for category, _ in notices)
-    return render_template("directory.html", records=records, starter_flash_dismissible=dismissible)
+    return render_template("directory.html", records=records, record_snapshot=record_snapshot,
+                           starter_flash_dismissible=dismissible)

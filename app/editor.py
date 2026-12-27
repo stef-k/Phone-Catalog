@@ -1,4 +1,4 @@
-"""Administrator add and edit forms. Only authorized submissions reach these views."""
+"""Administrator contact changes. Only authorized submissions reach these views."""
 import sqlite3
 
 from flask import flash, redirect, render_template, request, url_for
@@ -9,7 +9,7 @@ from core.helpers import record_snapshot
 from core.security import roles_required
 
 from .records import (
-    MissingRecord, StaleRecord, WriteFailure, display_value, fetch_record, line_endings,
+    MissingRecord, StaleRecord, WriteFailure, delete_record, display_value, fetch_record, line_endings,
     record_id, save_record, submitted_snapshot,
 )
 
@@ -82,10 +82,29 @@ def _submit(key):
         return _recovery(409, "Η εγγραφή έχει αλλάξει. Δεν αποθηκεύτηκαν αλλαγές.", values, key)
     except WriteFailure as failure:
         return _failed_write(failure, key, values, snapshot)
-    return _committed(key)
+    return _committed("Η εγγραφή ολοκληρώθηκε με επιτυχία." if key is None else
+                      "Η εγγραφή ενημερώθηκε με επιτυχία.")
 
 
-def _failed_write(failure, key, values, snapshot):
+@roles_required("admin")
+def delete(raw_id):
+    key = record_id(raw_id)
+    snapshot = submitted_snapshot()
+    if snapshot is None:
+        return _recovery(400, "Η εγγραφή δεν διαγράφηκε. Επιλέξτε την ξανά στον κατάλογο και επιβεβαιώστε.")
+    try:
+        delete_record(key, snapshot)
+    except MissingRecord:
+        return _notice(MISSING + " Ελέγξτε τον κατάλογο.", "error")
+    except StaleRecord:
+        return _recovery(409, "Η εγγραφή έχει αλλάξει. Δεν αποθηκεύτηκαν αλλαγές. "
+                         "Επιλέξτε ξανά την εγγραφή στον κατάλογο και επιβεβαιώστε.")
+    except WriteFailure as failure:
+        return _failed_write(failure, key)
+    return _committed("Η εγγραφή διαγράφηκε με επιτυχία.")
+
+
+def _failed_write(failure, key, values=None, snapshot=None):
     storage = isinstance(failure.primary, STORAGE)
     if failure.uncertain:
         return _recovery(503 if storage else 500, "Δεν μπορέσαμε να επιβεβαιώσουμε την αλλαγή. "
@@ -98,15 +117,21 @@ def _failed_write(failure, key, values, snapshot):
         advice = "Περιμένετε λίγο και δοκιμάστε ξανά."
     else:
         advice = "Επικοινωνήστε με τον διαχειριστή πριν δοκιμάσετε ξανά."
+    if values is None:
+        return _notice("Η εγγραφή δεν διαγράφηκε. " + advice +
+                       " Επιλέξτε ξανά την εγγραφή και επιβεβαιώστε.", "error")
     return _form(key, values, snapshot, status=503,
                  error="Δεν έγινε αποθήκευση. Τα στοιχεία σας παραμένουν στη φόρμα. " + advice)
 
 
-def _committed(key):
+def _notice(message, category):
+    response = redirect(url_for("directory"), code=303)
+    flash(message, category)
+    return response
+
+
+def _committed(message):
     try:
-        response = redirect(url_for("directory"), code=303)
-        flash("Η εγγραφή ολοκληρώθηκε με επιτυχία." if key is None else
-              "Η εγγραφή ενημερώθηκε με επιτυχία.", "success")
-        return response
+        return _notice(message, "success")
     except Exception:
         return _recovery(500, "Η αλλαγή αποθηκεύτηκε. Ανοίξτε τον κατάλογο για έλεγχο.")

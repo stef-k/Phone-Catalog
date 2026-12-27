@@ -105,3 +105,12 @@ def save_record(key, snapshot, values):
             )
         if result.rowcount != 1:
             raise RuntimeError("Expected one affected record")
+
+
+def delete_record(key, snapshot):
+    """Check all six values before removing the selected row under the same write lock."""
+    with write_record() as conn:
+        fetch_record(conn, key, snapshot)
+        result = conn.execute("DELETE FROM katalogos WHERE ID = ?", (key,))
+        if result.rowcount != 1:
+            raise RuntimeError("Expected one affected record")
