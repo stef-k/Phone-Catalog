@@ -149,7 +149,8 @@ def publish(candidate, folder):
         f"Phone Catalog {tag} for Windows x64, commit {candidate.sha}. "
         f"Verification run {candidate.run}, attempt {candidate.attempt}, artifact {candidate.artifact}. "
         f"ZIP SHA-256 {candidate.digest}.\n\n"
-        "Check SHA256SUMS, extract to a fresh folder and read UPGRADE.md before changing existing data. "
+        "Check SHA256SUMS and extract to a fresh folder. Open Help.html for offline help in Greek and English. "
+        "Read UPGRADE.md before changing existing data. "
         "Keep a complete backup. Synthetic Jet conversion cannot establish compatibility with your MDB. "
         "Check your records before cutover. Hosted checks alone cannot verify offline operation, reboot or desktop Office."
     )

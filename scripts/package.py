@@ -13,7 +13,7 @@ SCRIPTS = {
     "sqlite_to_access.py": "fb235d7e3eae410e55c426873343036c7c6096a3028c6cbebd74c2561966cb45",
 }
 GUIDES = ("LICENSE", "README.md", "README.el.md", "UPGRADE.md", "run.cmd", "run-scheduled.cmd",
-          "settings.example.toml", *SCRIPTS)
+          "docs/guide.el.md", "docs/guide.md", "settings.example.toml", *SCRIPTS)
 MIGRATION = ("AccessMigration.exe", "README.md", "NOTICES.txt")
 
 # A new asset has to be intentionally added here. Never copy a checkout or installation tree.
@@ -36,7 +36,7 @@ RESOURCES = (
     )),
 )
 REQUIRED = {
-    *GUIDES, "Katalogos.exe", "_internal/python312.dll", "_internal/base_library.zip",
+    *GUIDES, "Help.html", "Katalogos.exe", "_internal/python312.dll", "_internal/base_library.zip",
     "_internal/WebApp-Starter-LICENSE.txt", "_internal/NOTICES.txt",
     *("_internal/" + asset for asset in RESOURCES),
     *("migration/" + name for name in MIGRATION),
