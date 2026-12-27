@@ -70,7 +70,7 @@ def test_greek_sign_in_and_logout(settings, monkeypatch):
 def rejected_drafts(client, csrf, settings):
     payload = dict(_csrf=csrf, antapokritis="Private draft", arithmos="001",
                    pliris_titlos="", stratopedo="", paratirisis="")
-    for path in ("/add", "/edit/0"):
+    for path in ("/add", "/edit/0", "/delete/0"):
         response = client.post(path, data=payload)
         assert response.status_code == 400 and "Private draft" not in response.text
         assert "Φορτώστε ξανά τη φόρμα" in response.text

@@ -31,6 +31,16 @@
     <p>Αν το πρόβλημα επιμένει, επικοινωνήστε με τον διαχειριστή.</p>
     <a class="btn btn-primary" href="{{ url_for('directory') }}">Δοκιμάστε ξανά</a>
   {% else %}
+    {% set administrator = has_role("admin") %}
+    {% if get_flashed_messages(category_filter=["error"]) %}
+      <script>
+        if (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+          const error = document.querySelector('#main [role="alert"]');
+          error.tabIndex = -1;
+          error.focus();
+        }
+      </script>
+    {% endif %}
     <script type="module" src="/static/search.js"></script>
     <label class="form-label" for="search">Αναζήτηση στον κατάλογο</label>
     <input class="form-control" type="text" id="search" placeholder="Αναζήτηση..."
@@ -40,6 +50,10 @@
       Η αναζήτηση δεν είναι διαθέσιμη. Φορτώστε ξανά τη σελίδα ή περιηγηθείτε στον πλήρη κατάλογο.
     </p>
     <a class="btn btn-primary mb-3" href="{{ url_for('add') }}">Εισαγωγή Νέας Εγγραφής</a>
+    {% if administrator and records %}
+      <p>Αν δεν λάβετε απάντηση, ελέγξτε τον κατάλογο πριν επαναλάβετε τη διαγραφή.</p>
+      {% include "components/confirm.html" %}
+    {% endif %}
     <div class="table-responsive" tabindex="0" role="region" aria-labelledby="directory-title">
       <table class="table table-striped directory" aria-labelledby="directory-title">
         <thead>
@@ -58,7 +72,18 @@
               {% for value in record[1:] %}
                 <td data-search-cell>{{ "Δ/Υ" if value is none or value == "" else value }}</td>
               {% endfor %}
-              <td><a class="btn btn-outline-primary btn-sm" href="{{ url_for('edit', raw_id=record['ID']) }}">Ενημέρωση</a></td>
+              <td>
+                <a class="btn btn-outline-primary btn-sm" href="{{ url_for('edit', raw_id=record['ID']) }}">Ενημέρωση</a>
+                {% if administrator %}
+                  <form method="post" action="{{ url_for('delete', raw_id=record['ID']) }}"
+                        class="mt-1" data-starter-submit-once>
+                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                    <input type="hidden" name="snapshot" value="{{ record_snapshot(record|list) }}">
+                    <button class="btn btn-danger btn-sm" type="button" disabled data-confirm-danger
+                            data-starter-confirm="Ανταποκριτής: {{ record['antapokritis'] or 'Δ/Υ' }} — Αριθμός: {{ record['arithmos'] or 'Δ/Υ' }}">{{ starter_text('confirm.accept') }}</button>
+                  </form>
+                {% endif %}
+              </td>
             </tr>
           {% endfor %}
         </tbody>

@@ -1,4 +1,4 @@
-"""Real add and edit requests against a disposable managed catalog."""
+"""Administrator contact changes against a disposable managed catalog."""
 from contextlib import contextmanager
 import re
 import sqlite3
@@ -44,12 +44,15 @@ def test_guests_and_signed_out_forms(catalog):
         for read in (client.get, client.head):
             response = read(path)
             assert response.status_code == 302 and response.location == "/login"
+    for path in ("/add", "/edit/0", "/delete/0"):
         for data, status in ((CONTACT, 400), (dict(CONTACT, _csrf=csrf), 403)):
             denied = client.post(path, data=data)
             assert denied.status_code == status and "Βήτα" not in denied.text
+    for read in (client.get, client.head):
+        assert read("/delete/0").status_code == 405
     token = login(client)
     client.post("/logout", data={"_csrf": token})
-    for path in ("/add", "/edit/0"):
+    for path in ("/add", "/edit/0", "/delete/0"):
         denied = client.post(path, data=dict(CONTACT, _csrf=token))
         assert denied.status_code == 400 and "Βήτα" not in denied.text
     assert rows(db) == []
@@ -99,6 +102,8 @@ def test_correction_conflict_disappearance_and_reuse(catalog):
     client.post("/add", data=dict(CONTACT, _csrf=csrf))
     path = "/edit/1"
     original = snapshot(client.get(path))
+    deletion = dict(_csrf=csrf, snapshot=snapshot(client.get("/")))
+    assert deletion["snapshot"] == original
     data = dict(CONTACT, _csrf=csrf, snapshot=original, paratirisis="<draft>")
     for invalid in ([], [original, original], ["A"*64]):
         error = client.post(path, data=dict(data, snapshot=invalid, arithmos=""))
@@ -115,9 +120,15 @@ def test_correction_conflict_disappearance_and_reuse(catalog):
         conflict = client.post(path, data=data)
         assert conflict.status_code == 409 and "&lt;draft&gt;" in conflict.text
         assert conflict.text.count("readonly") == 5 and 'href="/edit/1"' in conflict.text
-        assert rows(db)[0][2] == phone
-        with db.write() as conn:
-            conn.execute("DELETE FROM katalogos WHERE ID=1")
+        stale = client.post("/delete/1", data=deletion)
+        assert stale.status_code == 409 and "Η εγγραφή έχει αλλάξει." in stale.text
+        assert 'action="/delete/' not in stale.text and rows(db)[0][2] == phone
+        current = snapshot(client.get("/"))
+        assert client.post("/delete/1", data=dict(_csrf=csrf, snapshot=current)).status_code == 303
+        missing_delete = client.post("/delete/1", data=deletion)
+        assert missing_delete.status_code == 303 and missing_delete.location == "/"
+        assert client.get("/").text.count("Η εγγραφή δεν υπάρχει πλέον.") == 1
+        assert "Η εγγραφή δεν υπάρχει πλέον." not in client.get("/").text
         assert client.post(path, data=dict(data, arithmos="")).status_code == 400
         missing = client.post(path, data=data)
         assert missing.status_code == 404 and "&lt;draft&gt;" in missing.text
@@ -146,3 +157,41 @@ def test_known_abort_and_uncertain_commit(catalog, monkeypatch):
     assert uncertain.status_code == 503 and "Δεν μπορέσαμε να επιβεβαιώσουμε" in uncertain.text
     assert "data-starter-submit-once" not in uncertain.text and "private diagnostic" not in uncertain.text
     assert len(rows(db)) == 1
+    deletion = dict(_csrf=data["_csrf"], snapshot=snapshot(client.get("/")))
+    removed = client.post("/delete/1", data=deletion)
+    assert removed.status_code == 503 and "Δεν μπορέσαμε να επιβεβαιώσουμε" in removed.text
+    assert 'action="/delete/' not in removed.text and rows(db) == []
+
+
+def test_confirmed_delete_only_removes_selected_row_after_recovery(catalog):
+    client, db = catalog
+    keys = [-(2**63), 0, 2**63-1]
+    with db.write() as conn:
+        conn.executemany("INSERT INTO katalogos (ID) VALUES (?)", [(key,) for key in keys])
+    assert "/delete/" not in client.get("/").text
+    csrf = login(client)
+    path = f"/delete/{keys[0]}"
+    assert client.get(path).status_code == client.head(path).status_code == 405
+    page = client.get("/")
+    assert page.text.count('id="starter-confirm"') == 1
+    assert page.text.count("data-starter-confirm=") == 3
+    token = snapshot(page)
+    assert client.post(path, data={"snapshot": token}).status_code == 400
+    for invalid in ([], [token, token], ["x"*64]):
+        response = client.post(path, data=dict(_csrf=csrf, snapshot=invalid))
+        assert response.status_code == 400 and 'action="/delete/' not in response.text
+    data = dict(_csrf=csrf, snapshot=token)
+    with db.write():
+        failure = client.post(path, data=data)
+        assert failure.status_code == 303 and failure.location == "/"
+    notice = client.get("/")
+    assert notice.text.count("Η εγγραφή δεν διαγράφηκε.") == 1
+    for key in keys:
+        assert rows(db)[0][0] == key
+        path = f"/delete/{key}"
+        response = client.post(path, data=dict(_csrf=csrf, snapshot=snapshot(notice), ID=9))
+        assert response.status_code == 303 and response.location == "/"
+        notice = client.get("/")
+        assert notice.text.count("Η εγγραφή διαγράφηκε με επιτυχία.") == 1
+        assert "Η εγγραφή δεν διαγράφηκε." not in notice.text
+    assert rows(db) == [] and "Η εγγραφή διαγράφηκε" not in client.get("/").text

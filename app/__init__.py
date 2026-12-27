@@ -5,7 +5,7 @@ from core.locales import ENGLISH
 from core.presentation import require_templates
 
 from .directory import directory
-from .editor import add, edit
+from .editor import add, delete, edit
 from .storage import validate_managed
 
 
@@ -43,7 +43,9 @@ def register(app):
 def register_routes(app):
     """Register the same routes for startup and storage-free configuration checks."""
     require_catalog_settings(app.config["STARTER_SETTINGS"], app.extensions["starter_messages"])
-    require_templates(app, "directory.html", "starter_login.html", "contact.html", "contact_recovery.html")
+    require_templates(app, "directory.html", "starter_login.html", "contact.html", "contact_recovery.html",
+                      "components/confirm.html")
     app.add_url_rule("/", view_func=directory)
     app.add_url_rule("/add", view_func=add, methods=("GET", "POST"))
     app.add_url_rule("/edit/<raw_id>", view_func=edit, methods=("GET", "POST"))
+    app.add_url_rule("/delete/<raw_id>", view_func=delete, methods=("POST",))

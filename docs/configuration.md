@@ -1,7 +1,7 @@
 # Phone Catalog 2.0 development
 
 The rewrite is in progress. This source revision serves a Greek directory
-with instant search, administrator sign-in and forms to add or edit contacts.
+with instant search and administrator controls to add, edit and delete contacts.
 Use a fresh development checkout with disposable data. Keep any installed
 1.0.1 catalog and its settings in their original location.
 
@@ -67,6 +67,24 @@ trying again. The catalog accepts duplicate contacts.
   check the directory before deciding what to do. Drafts are not stored.
 - If the result is uncertain, copy the displayed text and check the directory.
   Ask the administrator for help if you cannot confirm the outcome.
+
+## Delete a contact
+
+[Sign in as administrator](#sign-in-as-administrator), locate the row and
+choose **Διαγραφή**. Check the short name and phone in the dialog before
+choosing **Διαγραφή** again to remove that record. If two contacts look
+alike, cancel and use **Ενημέρωση** to inspect the other fields first.
+
+- Press Escape or choose **Ακύρωση** to return to the same filtered list.
+  Closing the dialog or clicking outside it also cancels the deletion.
+- If the button stays disabled, reload with JavaScript enabled. Check the
+  bundled Bootstrap files and `core/ui/confirm.js` if the warning persists.
+  Confirmation works independently of search.
+- If another administrator tab changed the contact, review the latest
+  record before selecting and confirming it again. A contact already removed
+  needs no further action. If the catalog is busy, wait briefly and reload.
+- If you lose the response or cannot confirm the result, check the directory
+  before repeating the action. Contact the administrator if still unsure.
 
 ## Run the source checks
 
