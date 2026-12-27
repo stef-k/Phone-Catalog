@@ -10,6 +10,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 from core.config import example_text, load_settings
 from core.locales import read_overrides
+from .help import write_help
 from .package import ROOT, GUIDES, MIGRATION, RESOURCES, validate_package
 
 
@@ -39,11 +40,13 @@ def freeze(stage):
         command += ["--add-data", f"{ROOT / name}:{Path(name).parent.as_posix()}"]
     subprocess.run([*command, str(ROOT / "main.py")], cwd=ROOT, check=True)
     package = stage / "Katalogos"
+    (package / "docs").mkdir()
     for name in GUIDES:
         shutil.copyfile(ROOT / name, package / name)
     (package / "migration").mkdir()
     for name in MIGRATION:
         shutil.copyfile(ROOT / "dist/migration" / name, package / "migration" / name)
+    write_help(package)
     internal = package / "_internal"
     shutil.copyfile(ROOT / "docs/WebApp-Starter-LICENSE.txt", internal / "WebApp-Starter-LICENSE.txt")
     (internal / "NOTICES.txt").write_text(notices(), encoding="utf-8")

@@ -118,9 +118,25 @@ def inspect_conversion(page, url, database):
     assert rows(database) == ROWS
 
 
+def check_offline_help(browser, folder):
+    page = browser.new_page(offline=True, java_script_enabled=False)
+    page.goto((folder / "Help.html").as_uri())
+    assert "Τηλεφωνικός Κατάλογος" in page.locator("h1").first.inner_text()
+    assert page.locator("a[href^='#']").evaluate_all(
+        "links => links.every(a => document.getElementById(a.hash.slice(1)))"
+    )
+    page.locator('header a[href="#en"]').click()
+    assert "Phone Catalog" in page.locator("#en h1").inner_text()
+    page.locator('#en a[href="#access-en"]').first.click()
+    assert page.url.endswith("#access-en")
+    assert "AccessMigration.exe" in page.locator("#access").inner_text()
+    page.close()
+
+
 def browser_check(folder, url):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
+        check_offline_help(browser, folder)
         page = browser.new_context().new_page()
         page.goto(url)
         assert page.locator("html").get_attribute("lang") == "el"

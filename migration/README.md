@@ -2,8 +2,11 @@
 
 ## Ελληνικά
 
-Χρησιμοποιήστε το εργαλείο μόνο εκτός λειτουργίας του καταλόγου. Δεν χρειάζεται
-εγκατάσταση Python ή Office, σύνδεση στο δίκτυο ή δικαιώματα διαχειριστή.
+Η μετατροπή δημιουργεί ένα αρχείο SQLite για εισαγωγή στον νέο κατάλογο.
+Για τις πλήρεις οδηγίες μεταφοράς ανοίξτε το `Help.html` στον φάκελο
+`Katalogos` του αρχικού πακέτου. Σταματήστε πρώτα τον παλιό κατάλογο.
+Δεν απαιτούνται εγκατάσταση Python ή Office, σύνδεση στο δίκτυο ή
+δικαιώματα διαχειριστή.
 Το αρχικό MDB παραγωγής δεν έχει δοκιμαστεί. Κάντε πρώτα πρόβα με αντίγραφο.
 
 1. Σε υποστηριζόμενα Windows x64 με υποστήριξη εφαρμογών x86 ανοίξτε
@@ -60,8 +63,11 @@
 
 ## English
 
-Use this offline utility on a copy. No Python or Office installation, network
-or elevation is needed. Production MDB compatibility is unverified. Rehearse first.
+The converter creates a SQLite file for import into the new catalog.
+For the full transfer instructions, open `Help.html` in the original
+`Katalogos` package folder. Stop the old catalog and work on a copy.
+No Python or Office installation, network or elevation is needed.
+Production MDB compatibility is unverified. Rehearse first.
 
 1. On supported Windows x64 with x86 applications enabled, open
    `%windir%\SysWOW64\odbcad32.exe`. Under Drivers check for the exact

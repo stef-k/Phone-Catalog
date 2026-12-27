@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Τηλεφωνικός Κατάλογος · Phone Catalog</title>
+  <style>
+    :root { color-scheme: light dark; --ink: #17314b; --paper: #fff; --link: #005e81; --tint: #eef5f8; --rule: #bacfd9 }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink: #e2edf6; --paper: #14212d; --link: #88d9fa; --tint: #223646; --rule: #4b687b }
+    }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.65 system-ui, sans-serif; overflow-wrap: anywhere }
+    header { background: #153855; color: white; position: sticky; top: 0; padding: .8rem 1rem; text-align: center }
+    header a { color: white; margin: 0 .55rem; font-weight: 600 }
+    article { max-width: 70rem; margin: auto; display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 3rem; padding: 2rem 1rem }
+    article + article { border-top: 2px solid var(--rule) }
+    [id] { scroll-margin-top: 4rem }
+    nav { align-self: start; position: sticky; top: 5rem; max-height: calc(100vh - 6rem); overflow: auto }
+    nav a { display: block; padding: .5rem .75rem; border-left: 3px solid var(--rule); line-height: 1.4 }
+    a { color: var(--link); text-underline-offset: .2em }
+    a[href^="http"]::after { content: " (online)"; font-size: .85em }
+    a[href^="http"]:lang(el)::after { content: " (διαδίκτυο)" }
+    nav a:hover, nav a:focus { background: var(--tint); border-color: var(--link) }
+    h1, h2, h3 { line-height: 1.25; break-after: avoid }
+    h1 { margin-top: 0; font-size: 1.85rem }
+    h2 { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 1.45rem }
+    li + li { margin-top: .65rem }
+    table { border-collapse: collapse; width: 100%; text-align: left }
+    th, td { padding: .6rem; border: 1px solid var(--rule); vertical-align: top }
+    th, pre, code { background: var(--tint) }
+    pre { padding: 1rem; white-space: pre-wrap; border-left: 3px solid var(--link) }
+    code { font: .95em/1.55 Consolas, monospace }
+    @media (max-width: 52rem) {
+      article { display: block; padding-top: 1rem }
+      nav { position: static; max-height: none; margin-bottom: 1.5rem }
+    }
+    @media print {
+      header, nav { display: none }
+      article { display: block; break-before: page; padding: 0 }
+      body, a, pre, th, code { color: black; background: white }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="#el">Ελληνικά</a>
+    <a href="#en" lang="en">English</a>
+  </header>
+  <main>
+  {% for key, topics, content in pages %}
+    <article id="{{ key }}">
+      <nav aria-label="{{ 'Contents' if key == 'en' else 'Περιεχόμενα' }}">
+      {% for anchor, title, language in topics %}
+        <a href="#{{ anchor }}" lang="{{ language }}">{{ title }}</a>
+      {% endfor %}
+      </nav>
+      <div>{{ content | safe }}</div>
+    </article>
+  {% endfor %}
+  </main>
+</body>
+</html>

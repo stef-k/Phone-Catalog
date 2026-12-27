@@ -31,6 +31,7 @@ def test_archive_rejects_bad_layout_identity_and_installation_state(tmp_path):
 
     archive({})
     for changes in (
+        {"Help.html": None}, {"docs/guide.el.md": b""},
         {"migration/AccessMigration.exe": members["Katalogos.exe"]},
         {"_internal/core/ui/dialogs.js": b""}, {"_internal/core/templates/components/feedback.html": None},
         {"settings.example.toml": b'# Settings\n[app]\nid = "other"'},
