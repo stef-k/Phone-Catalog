@@ -415,7 +415,8 @@ An archive over 40 MiB warrants size review.
 
 The explicit package check extracts into a temporary Greek path, runs
 the converter with a real synthetic Access file, imports it using the
-packaged server and exercises the interface, restart and backup. A failure
+packaged server and inspects all converted fields in both themes without
+saving. It then exercises editing, restart and backup. A failure
 blocks distribution. Compare the ZIP hash with `SHA256SUMS` before using
 the archive. Browser tooling is only needed on the verification machine.
 
@@ -426,6 +427,34 @@ run, attempt, artifact ID, size and ZIP hash. The immutable
 `Katalogos.zip` and `SHA256SUMS`. Only a successful push build on `main`
 can proceed to qualification. For a fresh candidate rerun **all** jobs,
 including upload, and repeat qualification. Verification never publishes.
+
+## Check the hosted rehearsal
+
+After upload, the `rehearse` job uses a fresh GitHub-hosted Windows runner.
+It downloads by artifact ID into `release` and compares the ZIP with both
+the build job’s SHA-256 and `SHA256SUMS`. The workflow runs
+`python -m pytest -q -s tests/check_hosted.py` against disposable copies
+in Greek paths with spaces. Review both jobs before recording a pass.
+
+- The desktop launcher opens the imported 1.0.1 fixture. A browser probe
+  records the requested URL once. Scheduled operation must suppress that
+  request even with `open_browser = true`.
+- [The task check](../tests/check_scheduler.ps1) registers a temporary
+  on-demand task for the runner account, starts the scheduled launcher,
+  checks a known record and the listener process, and tests duplicate
+  prevention, disable, stop, re-enable and restart. For each shutdown the
+  job log distinguishes Task Scheduler alone from the
+  [manual stop of a remaining server](windows-operation.md#configure-task-scheduler-manually).
+  Record the actual method for each run. The job removes its task during
+  cleanup. Never use this script on a deployment.
+- The check restores a private backup, adds a record to the original
+  installation and makes a fresh backup for the final switch. It verifies
+  records, sign-in and export after restore and again on rollback.
+
+This job uses test tooling and prepared credentials. Manual first launch,
+disconnected operation and desktop double-click behavior still need the
+clean-machine checks below. A scheduled start on a hosted runner cannot
+demonstrate a reboot or the permissions of a particular office account.
 
 ## Qualify the downloaded candidate
 
@@ -460,6 +489,38 @@ Repeat these checks whenever the candidate changes.
    environment and all 30 durations. The 29th smallest unrounded time
    must be at most 200 ms for 2.0. Record 1.0.1 as context only.
    Keep the live Windows checks separate from this rendering benchmark.
+
+### Replay the search captures
+
+The hosted [capture step](../tests/capture_search.py) checks the pinned
+1.0.1 ZIP digest and the uploaded build digest, then runs each executable
+with the same synthetic contacts. It saves only the guest HTML, local assets
+and a manifest to a separate `Search-captures-<run_id>-<run_attempt>`
+artifact. The Windows ZIP stays unchanged.
+
+On the reference Linux desktop use a Python 3.12 environment with
+`playwright==1.66.1` and the installed Chromium headless shell
+`156.0.8078.4`. Obtain approval before substituting the reference setup.
+From the matching checkout, set `RUN` and `ATTEMPT` to the verification
+identifiers. Use a fresh directory and report filename for each comparison.
+
+```bash
+gh run download "$RUN" --name "Search-captures-$RUN-$ATTEMPT" --dir captures
+cat captures/manifest.json
+```
+
+Check the manifest against the verification commit, run, attempt, Windows
+artifact ID and ZIP hash. Stop if any differ. Set `CHROME` to the absolute
+path to the reference shell and run the [comparison](../scripts/benchmark_search.py).
+
+```bash
+python scripts/benchmark_search.py captures "$CHROME" results.json
+```
+
+The program verifies each file hash, serves the captures over loopback
+one at a time and checks every ordered ID list. Keep `results.json` with
+the qualification record. It contains the manifest, environment, warmup,
+all measured durations, ordered IDs and p95 for each version.
 
 ## Promote the verified Windows archive
 
