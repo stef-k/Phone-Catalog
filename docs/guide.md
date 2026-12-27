@@ -1,4 +1,4 @@
-# Phone Catalog 2.0 · Τηλεφωνικός Κατάλογος
+# Phone Catalog 2.0 · User and administrator guide
 
 [Ελληνικά](guide.el.md) · [Move or restore a catalog](../UPGRADE.md) · [Access converter](../migration/README.md)
 
@@ -11,6 +11,7 @@ offline use. Ordinary use requires no Python, SQLite or Office installation.
 
 | Your starting point | What to do |
 | --- | --- |
+| Your office already runs the catalog | Open the address provided by the administrator. Skip installation and go to **Find a contact**. |
 | No records yet | Follow the steps below. |
 | Access `.mdb` | Start with the [converter](../migration/README.md) and follow [legacy import](../UPGRADE.md). |
 | Phone Catalog 1.0.1 | [Import a complete stopped SQLite copy](../UPGRADE.md). |
@@ -44,21 +45,33 @@ run.cmd --data-dir "C:\Office Data\Catalog"
 Direct `Katalogos.exe` prints the address by default. Override browser behavior
 once with `--open-browser` or `--no-browser`. Run one server per data folder.
 
-## Find and export contacts
+## Find a contact
 
-- Type or paste into **Αναζήτηση**. Search runs locally across the five displayed
-  fields. Try `angelos` for Άγγελος. Accents and case do not matter. Internal
-  spaces and punctuation do. `Δ/Υ` marks blank values and matches `d/y`.
-  An imported NUL character appears as `�`. Check the original before dialing.
-- Use the menu button to open and close mobile navigation. Escape can
-  clear the search while that menu stays open. In a delete confirmation,
-  Escape cancels and keeps the filter. In the search field, Escape clears it.
-  Reload for other users’ changes. If search is disabled, browse the complete
-  list and reload with JavaScript enabled. Scroll the table sideways for row
-  actions. On narrow screens expand the menu for **Θέμα** and **Είσοδος**.
+Type or paste into **Αναζήτηση στον κατάλογο**. The browser searches all five
+displayed fields as you type. You can enter part of any one field. Try
+`angelos` for Άγγελος or `001-2` for 001-23. Case and accents do not matter.
+Spaces inside a query and punctuation count, so `00123` misses 001-23.
+Blank fields appear as `Δ/Υ` and match `d/y`. An imported NUL character
+appears as `�`. Check the original before dialing.
+
+- **No matches?** Press Escape in the search field to clear the filter.
+  Reload the page to see other users’ changes. If search is disabled,
+  browse the full list and reload with JavaScript enabled.
+- **Only two columns on your phone?** Swipe left across the table to see
+  the remaining fields and the row actions. On a keyboard use Tab to
+  reach **Ενημέρωση**.
+- **Menu and appearance.** Use the menu button to open and close mobile
+  navigation. Escape can clear the filter while that menu stays open.
+  Open the menu for **Είσοδος** (sign in) and **Θέμα** (theme).
+  Choose **Φωτεινό** (light), **Σκούρο** (dark) or **Αυτόματο** to follow
+  your device setting.
+
+## Download the directory in Excel
+
 - **Εξαγωγή σε Excel** fetches a fresh snapshot in directory order, even with
   zero matches. Up to 10,000 rows you get `katalogos.xlsx`. Above that,
   `katalogos-excel.zip` contains numbered workbooks of up to 10,000 rows each.
+  Phone numbers retain leading zeros. Keep your downloaded copy private.
   Each simultaneous download needs memory for the snapshot and file.
 - Discard an incomplete download and request a new one. It can include newer
   changes. For error 422, ask the administrator to check for unsupported XML
@@ -74,7 +87,9 @@ in one minute, wait a minute before retrying.
 - **Εισαγωγή Νέας Εγγραφής** adds a record. **Ενημέρωση** opens an existing
   record. Short name and phone are required. Leading zeros, punctuation and
   extensions are preserved. Full title, location and multiline remarks are
-  optional. Use **Επιστροφή στην αρχική σελίδα** to leave without saving.
+  optional. To save, select **Εισαγωγή Νέας Εγγραφής** or **Ενημέρωση
+  Εγγραφής** at the bottom of the form. Use **Επιστροφή στην αρχική
+  σελίδα** to leave without saving.
 - **Διαγραφή** requires confirmation. Check the name and number. **Ακύρωση**
   or Escape cancels and preserves the filter. If confirmation is unavailable,
   reload with scripts enabled.
@@ -90,6 +105,13 @@ Select **Αποσύνδεση** when done. An unexpired login can survive browse
 server restart. The default lifetime is 20 minutes. Reading and searching do
 not renew it. Saving the session, including showing a queued notice, can renew
 it. After expiry sign in and reopen the form. Rejected drafts may be lost.
+
+## Back up or move a catalog
+
+Follow [backup and restore](../UPGRADE.md) to protect your data, move to a
+new PC or return to an earlier installation. For a legacy Access database,
+read the [converter instructions](../migration/README.md) before the move.
+Keep your original files until you have tested the new installation.
 
 ## Configure the server
 
@@ -174,22 +196,28 @@ for compatible scripts. Scheduler needs to control the executable directly.
 
 ## Resolve a problem
 
-- For exit 2 read the console first. Check the data path, write permissions,
+- **The page will not open.** Check that the server is running. On the host
+  use the address printed at startup. From another PC use the host’s LAN
+  address and port. `127.0.0.1` always refers to the computer you are using.
+- **Records are missing.** Clear the search and reload. If a warning appears,
+  choose **Δοκιμάστε ξανά**. If the list is still wrong, stop editing and
+  ask the administrator to check the data folder before creating anything.
+- **Exit code 2.** Read the console first. Check the data path, write permissions,
   free space and port. Early failures may appear only there. For a failed
   task check its result, stop it and run the same command in a terminal.
-- With the server stopped, `Katalogos.exe --set-password` prepares or resets
+- **Forgot the password?** With the server stopped, `Katalogos.exe --set-password` prepares or resets
   credentials locally, including missing or invalid `auth.json` in an otherwise
   complete installation. It creates no database. Restart after a reset.
   All browsers must sign in again.
-- After interruption preserve the folder. If only password setup completed,
+- **Interrupted setup.** Preserve the folder. If only password setup completed,
   verify the destination before confirming creation. Stop every process using
   the folder before inspecting `.starter-setup.lock`. Remove only a confirmed
   abandoned lock. For inconsistent markers or damaged storage, [restore a
   complete set](../UPGRADE.md). Never create markers or discard journals to force startup.
-- Give the administrator the **Κωδικός αναφοράς** if shown. Search private
+- **Reporting a problem.** Give the administrator the **Κωδικός αναφοράς** if shown. Search private
   `logs\application.log` under the data folder and its two older files
   (`.1` and `.2`, rotation at 1 MiB by default). Without a reference use
   the time and action. Check the server console if logging failed.
   If in doubt, verify stored records before retrying.
 
-[License](../LICENSE) · [Developer build and release guide](https://github.com/stef-k/Phone-Catalog/blob/main/docs/configuration.md)
+[License](../LICENSE) · [Developer guide (online)](https://github.com/stef-k/Phone-Catalog/blob/main/docs/configuration.md)

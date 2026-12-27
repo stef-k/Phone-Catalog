@@ -11,6 +11,9 @@
 μέσα στον νέο φάκελο `Katalogos` με δικές σας απόλυτες τοπικές διαδρομές.
 Χρησιμοποιείτε το ίδιο `--data-dir` σε κάθε εντολή για τη συγκεκριμένη εγκατάσταση.
 
+Αν έχετε ήδη έκδοση 2.0, προχωρήστε στην ενότητα **Αντίγραφο ασφαλείας
+και επαναφορά 2.0**. Η εντολή `--import-sqlite` αφορά μόνο παλαιότερα δεδομένα.
+
 ### Από Access ή SQLite 1.0.1
 
 **Πριν από την πρόβα και ξανά πριν από το τελικό αντίγραφο**, ολοκληρώστε
@@ -150,6 +153,9 @@ rehearse privately with copies first. Keep the old program and data intact.
 Extract the new package into a separate folder. Run these commands in Command
 Prompt in the new `Katalogos` folder. Substitute your own absolute local paths
 and use the same `--data-dir` for every command on a given installation.
+
+If you already use 2.0, go to **Back up and restore a 2.0 installation**.
+The `--import-sqlite` command is for legacy data only.
 
 ### From Access or SQLite 1.0.1
 

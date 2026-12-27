@@ -386,7 +386,7 @@ together. The native test uses 32-bit Windows PowerShell to create synthetic
 Jet databases, runs the executable from another directory, then imports
 with the x64 catalog. A missing driver fails verification. Without
 `JET_PYTHON`, pytest skips this Windows-only check. The packaged import
-and offline double-click rehearsal require the complete catalog build.
+and optional offline double-click rehearsal require the complete catalog build.
 
 ## Build and verify the Windows archive
 
@@ -414,6 +414,24 @@ guides, original migration scripts and the separate x86 converter under
 `_internal/NOTICES.txt`, the UI notices and `migration/NOTICES.txt`.
 Configuration help is built into the server and the generated reference.
 An archive over 40 MiB warrants size review.
+
+### Maintain offline help
+
+Edit the [Greek](guide.el.md) and [English](guide.md) guides together.
+The build renders them with [UPGRADE.md](../UPGRADE.md) and the
+[Access guide](../migration/README.md) into `Katalogos/Help.html`.
+[The renderer](../scripts/help.py) uses `markdown-it-py` only during
+the build. Keep the `Ελληνικά` and `English` section headings in both
+bilingual files so links open the right language. The two top-level
+READMEs introduce the product and point to the guides.
+
+After extracting the ZIP, open `Help.html` directly in a browser with
+the server stopped. Check both languages, topic links, tables and commands.
+The packaged browser check also opens the file with networking and
+JavaScript disabled and verifies the internal links. This exercises the
+help file independently of the optional disconnected desktop rehearsal.
+
+### Verify the extracted application
 
 The explicit package check extracts into a temporary Greek path, runs
 the converter with a real synthetic Access file, imports it using the
