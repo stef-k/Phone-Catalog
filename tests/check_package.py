@@ -30,14 +30,15 @@ def rows(path):
         return db.execute("SELECT * FROM katalogos ORDER BY ID").fetchall()
 
 
-def convert_and_import(folder, data):
+def convert_and_import(folder, data, fixture_dir):
     jet = os.environ["JET_PYTHON"]
     migration = folder / "migration"
     subprocess.run([jet, "-c", "import sys; from pathlib import Path; from scripts.build_converter import verify; "
                     "verify(Path(sys.argv[1]))", migration], cwd=ROOT, check=True, timeout=30)
+    # ADOX needs the plain temporary path. Exercise both shipped programs under the Greek path.
+    subprocess.run([jet, ROOT / "tests/jet_fixture.py", fixture_dir], cwd=fixture_dir, check=True, timeout=60)
+    shutil.copyfile(fixture_dir / "ready.mdb", migration / "katalogos.mdb")
     work = folder.parent
-    subprocess.run([jet, ROOT / "tests/jet_fixture.py", work], cwd=work, check=True, timeout=60)
-    shutil.copyfile(work / "ready.mdb", migration / "katalogos.mdb")
     subprocess.run([migration / "AccessMigration.exe"], cwd=work, stdin=subprocess.DEVNULL,
                    check=True, timeout=60)
     source = migration / "katalogos.sqlite"
@@ -164,7 +165,7 @@ def test_extracted_windows_package(tmp_path):
     settings = load_settings(data_dir=data)
     set_password(settings, PASSWORD)
     Database(settings).prepare(create=True)
-    convert_and_import(folder, data)
+    convert_and_import(folder, data, tmp_path)
     with serve(folder, url):
         browser_check(folder, url)
     expected = [(-1, "Νύχτα", "001-3", None, "", "A\r\nB"), *ROWS[1:]]
