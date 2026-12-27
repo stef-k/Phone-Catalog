@@ -125,8 +125,8 @@ explicitly under `[server]` and set a new password.
 Default first launch stops if the program folder contains a legacy database,
 its SQLite sidecars, any of those three old text files or `.catalog-setup.lock`.
 Preserve the complete old deployment and database. Start in a fresh program
-folder. Never place a 1.0.1 database directly in `data/`. Migration from
-legacy storage is still in development.
+folder. Never place a 1.0.1 database directly in `data/`. Follow the
+[offline import guide](sqlite-import.md) with a disposable copy.
 
 For intentional trusted LAN access only, set `host = "0.0.0.0"` under
 `[server]`, restrict inbound access to intended clients and restart.

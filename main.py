@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from app import register_routes, require_catalog_settings
+from app.legacy_import import import_sqlite
 from app.storage import check_installation, check_location
 from core.bootstrap import create_app
 from core.config import ConfigError, example_text, load_settings
@@ -16,8 +17,20 @@ from core.security import prompt_password
 from core.database import Database
 from core.setup import reserve_setup
 
+
 def _parse_args(argv):
-    parser = argparse.ArgumentParser(description="Phone Catalog")
+    argv = sys.argv[1:] if argv is None else argv
+    importing = any(arg.partition("=")[0] == "--import-sqlite" for arg in argv)
+    parser = argparse.ArgumentParser(description="Phone Catalog", allow_abbrev=False, add_help=not importing)
+    parser.add_argument("--import-sqlite", action="append", type=Path, help="Import a stopped legacy copy offline")
+    if importing:
+        parser.add_argument("--data-dir", action="append", type=Path, required=True)
+        args = parser.parse_args(argv)
+        if (len(args.import_sqlite) != 1 or len(args.data_dir) != 1
+                or not args.import_sqlite[0].is_absolute() or not args.data_dir[0].is_absolute()):
+            parser.error("Χρησιμοποιήστε μία φορά κάθε επιλογή με απόλυτη διαδρομή.")
+        return args
+
     parser.add_argument("--data-dir", type=Path, help="Absolute path for settings and persistent data")
     parser.add_argument("--non-interactive", action="store_true", help="Suppress prompts and browser launch")
     browser = parser.add_mutually_exclusive_group()
@@ -46,6 +59,8 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure") and not getattr(stream, "closed", False):
             stream.reconfigure(errors="backslashreplace")
     args = _parse_args(argv)
+    if args.import_sqlite:
+        return import_sqlite(args.import_sqlite[0], args.data_dir[0])
     try:
         program_dir = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
         settings = load_settings(data_dir=args.data_dir or program_dir / "data")
