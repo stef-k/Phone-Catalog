@@ -1,8 +1,7 @@
 # Phone Catalog 2.0 development
 
-The rewrite is in progress. This source revision serves a read-only Greek
-directory with instant search, administrator sign-in and local Bootstrap
-assets. The actions column is still empty in this revision.
+The rewrite is in progress. This source revision serves a Greek directory
+with instant search, administrator sign-in and forms to add or edit contacts.
 Use a fresh development checkout with disposable data. Keep any installed
 1.0.1 catalog and its settings in their original location.
 
@@ -38,6 +37,34 @@ warning persists, check that JavaScript is enabled and that the installation
 includes both `app/static/search.js` and `core/ui/table-search.js`. The catalog
 module maps Greek text to Latin letters in the original 1.0.1 order. The
 starter handles filtering, keyboard shortcuts and history restoration.
+
+## Add, inspect or edit a contact
+
+Choose **Εισαγωγή Νέας Εγγραφής** to add a contact or **Ενημέρωση** in the
+matching row to inspect or edit it. These links are visible to everyone.
+Guests are asked to [sign in](#sign-in-as-administrator), then choose the
+action again. To inspect imported records without changing them, compare
+the fields with the original application, then choose **Επιστροφή στην αρχική
+σελίδα** without submitting. See the [migration guide](sqlite-import.md).
+
+Enter a short name and a phone number. Both must contain more than whitespace.
+Keep leading zeros, spaces and extensions as needed. The full title, location
+and multiline notes are optional. Missing values appear blank in the editor.
+To clear an optional field, remove its text. Unchanged imported fields retain
+their original null values and line endings.
+
+Choose **Εισαγωγή Νέας Εγγραφής** or **Ενημέρωση Εγγραφής** on the form to
+save. A success notice appears on the directory. Changing the short name
+can move the contact. If a response is lost, check the directory before
+trying again. The catalog accepts duplicate contacts.
+
+- Correct highlighted fields and submit again. When a temporary lock prevents
+  saving, wait briefly before submitting the preserved form.
+- If someone changed the record, copy the text you want to keep. Open the
+  current record, compare it and enter your changes again. If it disappeared,
+  check the directory before deciding what to do. Drafts are not stored.
+- If the result is uncertain, copy the displayed text and check the directory.
+  Ask the administrator for help if you cannot confirm the outcome.
 
 ## Run the source checks
 

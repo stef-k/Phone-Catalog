@@ -67,6 +67,17 @@ def test_greek_sign_in_and_logout(settings, monkeypatch):
     assert client.get("/login").status_code == 200
 
 
+def rejected_drafts(client, csrf, settings):
+    payload = dict(_csrf=csrf, antapokritis="Private draft", arithmos="001",
+                   pliris_titlos="", stratopedo="", paratirisis="")
+    for path in ("/add", "/edit/0"):
+        response = client.post(path, data=payload)
+        assert response.status_code == 400 and "Private draft" not in response.text
+        assert "Φορτώστε ξανά τη φόρμα" in response.text
+    with Database(settings).read() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM katalogos").fetchone()[0] == 0
+
+
 def test_session_expiration_with_and_without_save(settings, monkeypatch):
     now = time.time()
     monkeypatch.setattr(time, "time", lambda: now)
@@ -80,6 +91,7 @@ def test_session_expiration_with_and_without_save(settings, monkeypatch):
     with writer.session_transaction() as session:
         session.modified = True
     now += 2 * 60
+    rejected_drafts(reader, stale, settings)
     assert reader.post("/logout", data={"_csrf": stale}).status_code == 400
     assert 'href="/login"' in reader.get("/").text
     assert "Αποσύνδεση" in writer.get("/").text
@@ -97,5 +109,6 @@ def test_restart_and_password_rotation(settings):
     rotated = create_app(settings)
     for client, csrf in zip(clients, tokens):
         client.application = rotated
+        rejected_drafts(client, csrf, settings)
         assert client.post("/logout", data={"_csrf": csrf}).status_code == 400
         assert client.get("/login").status_code == 200
