@@ -20,7 +20,8 @@
 - **Access**. Ακολουθήστε τις [οδηγίες του μετατροπέα](migration/README.md)
   για τον έλεγχο του οδηγού Jet 32 bit, το κλειστό αντίγραφο MDB και την
   εναλλακτική με το αρχικό σενάριο Python. Χρησιμοποιήστε το επαληθευμένο
-  `katalogos.sqlite` αποκλειστικά ως πηγή εισαγωγής.
+  `katalogos.sqlite` αποκλειστικά ως πηγή εισαγωγής. Τα παρακάτω βήματα 1–4
+  εξηγούν τα βήματα 5–6 του μετατροπέα. Κάντε μία μόνο εισαγωγή.
 - **SQLite 1.0.1**. Ελέγξτε πρώτα τη μεταβλητή `KATALOGOS_DB_PATH`, έπειτα
   το `DATABASE_PATH` στο `diadromi_basis_dedomenon.txt` και τέλος το
   `katalogos.sqlite` δίπλα στο παλιό εκτελέσιμο. Αντιγράψτε την κλειστή
@@ -140,7 +141,8 @@ and the actual database, including any external path.
 
 - **Access**. Follow the [converter guide](migration/README.md) for the
   32-bit Jet driver check, closed MDB copy and original Python fallback.
-  Use the verified `katalogos.sqlite` only as import input.
+  Use the verified `katalogos.sqlite` only as import input. Steps 1–4 below
+  expand steps 5–6 of the converter guide. Import only once.
 - **SQLite 1.0.1**. Locate the file using `KATALOGOS_DB_PATH` first, then
   `DATABASE_PATH` in `diadromi_basis_dedomenon.txt`, then `katalogos.sqlite`
   beside the old executable. Copy the stopped file with every matching
