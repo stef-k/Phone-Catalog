@@ -1,124 +1,155 @@
-# Phone Catalog (Τηλεφωνικός Κατάλογος)
+# Phone Catalog 2.0 · Τηλεφωνικός Κατάλογος
 
-> **2.0 development** · [Run the source checks](docs/configuration.md).
-> The operator instructions below apply to [1.0.1](https://github.com/stef-k/Phone-Catalog/releases/tag/1.0.1).
-> Keep the test checkout separate from an installed catalog.
+[Ελληνικά](README.el.md) · [Move or restore a catalog](UPGRADE.md) · [Access converter](migration/README.md)
 
-[Οδηγίες στα ελληνικά](README.el.md)
+Run one Greek telephone directory on a Windows x64 computer. Everyone who can
+reach it can search and export **all** contacts in a browser. One administrator
+password protects changes. The ZIP includes the runtime and interface for
+offline use. Ordinary use requires no Python, SQLite or Office installation.
 
-A lightweight, self-hosted telephone directory. Staff can browse and search
-the catalog in a web browser and export it to Excel. An administrator can add,
-edit and delete entries. The application stores records in an SQLite database
-and provides a Greek-language interface.
+## Start here
 
-## Installation on Windows
+| Your starting point | What to do |
+| --- | --- |
+| No records yet | Follow the steps below. |
+| Access `.mdb` | Start with the [converter](migration/README.md) and follow [legacy import](UPGRADE.md). |
+| Phone Catalog 1.0.1 | [Import a complete stopped SQLite copy](UPGRADE.md). |
+| A 2.0 installation or backup | [Restore the matching files together](UPGRADE.md). Never import a managed backup. |
 
-### New installation (no existing catalog)
+1. Get `Katalogos.zip` and `SHA256SUMS` from the same [release](https://github.com/stef-k/Phone-Catalog/releases).
+   In PowerShell compare `Get-FileHash .\Katalogos.zip -Algorithm SHA256` with the
+   checksum, ignoring letter case. Stop on mismatch. Extract the **whole** archive
+   to a fresh local folder. Keep `Katalogos.exe` and `_internal` together.
+2. For a new empty catalog double-click `run.cmd` in `Katalogos`. Its default
+   data folder is `data` beside the executable, independent of the working
+   folder or Windows account. Restrict that folder to operating accounts and
+   administrators. Use a local disk, never a network share.
+3. Check the proposed path to `katalogos.sqlite`. **If you expected existing
+   records, press Enter to cancel.** Only `y` or `yes` approves empty creation
+   (case and surrounding spaces ignored). Enter your own 12–1024 character
+   password twice. The console hides it. There is no default password.
+4. Keep the console open. If the browser does not open, use the printed URL,
+   normally `http://127.0.0.1:5003/`. Closing the browser leaves the server
+   running. Press Ctrl+C in the console to stop it. Verify the process has
+   exited and the address no longer responds before restarting.
 
-1. Download `Katalogos.zip` from the [Releases](../../releases) page and extract the entire folder to a writable location. Keep `Katalogos.exe` and its `_internal` directory together. No Python or SQLite installation is needed.
-2. Double-click `run.cmd`. At the first-launch prompt, confirm creation of a new empty catalog with `y`, then enter and repeat your own administrator password (at least 12 characters). The password is not displayed while typing.
-3. The application creates `katalogos.sqlite`, `password.txt` and `server.txt` beside the executable and opens your browser at [http://127.0.0.1:5003](http://127.0.0.1:5003). You can also launch `Katalogos.exe` directly and open the displayed address.
-4. Sign in as administrator and add your first entries. The setup runs only for a completely fresh installation; subsequent launches reuse the existing files.
+For another location, including a read-only program folder, run the following
+from Command Prompt in `Katalogos` **instead of** double-clicking. Use your own
+absolute private path and repeat `--data-dir` on **every** command and task.
 
-No default password or real records are distributed. The generated password file is local configuration, so restrict access to the installation folder and do not share or commit it. The generated server settings allow access only from the same computer. To deliberately enable a trusted LAN, stop the server, edit `server.txt` to `HOST=0.0.0.0`, and restart it. Other authorized LAN users can then use the machine's LAN address and configured port. Browsing and Excel export do not require login. Never expose the application directly to the public internet.
+```bat
+run.cmd --data-dir "C:\Office Data\Catalog"
+```
 
-If you have an existing SQLite or Access catalog, follow the database or conversion instructions below instead of the first-launch setup, or follow [UPGRADE.md](UPGRADE.md) for an upgrade. Configure the existing database and administrator password **before** starting the new version.
+Direct `Katalogos.exe` prints the address by default. Override browser behavior
+once with `--open-browser` or `--no-browser`. Run one server per data folder.
 
-To stop the server, press **Ctrl+C** in its console. For scheduled startup, complete first-launch setup interactively first.
+## Find and export contacts
 
-### Database
+- Type or paste into **Αναζήτηση**. Search runs locally across the five displayed
+  fields. Try `angelos` for Άγγελος. Accents and case do not matter. Internal
+  spaces and punctuation do. `Δ/Υ` marks blank values and matches `d/y`.
+- Press Escape to dismiss an open dialog or menu first, then to clear search.
+  Reload for other users’ changes. If search is disabled, browse the complete
+  list and reload with JavaScript enabled. Scroll the table sideways for row
+  actions. On narrow screens expand the menu for **Θέμα** and **Είσοδος**.
+- **Εξαγωγή σε Excel** fetches a fresh snapshot in directory order, even with
+  zero matches. Up to 10,000 rows you get `katalogos.xlsx`. Above that,
+  `katalogos-excel.zip` contains numbered workbooks of up to 10,000 rows each.
+  Each simultaneous download needs memory for the snapshot and file.
+- Discard an incomplete download and request a new one. It can include newer
+  changes. For error 422, ask the administrator to check for unsupported XML
+  characters or cells exceeding 32,767 UTF-16 units. Filtering cannot help.
+  See [manual Access CSV transfer](UPGRADE.md). Neither format is a backup.
 
-By default, the application opens `katalogos.sqlite` next to the executable.
-For an existing database elsewhere, create the following text file next to the
-executable, replacing the example path with your own:
+## Change contacts
 
-`diadromi_basis_dedomenon.txt`
+Choose **Είσοδος** and enter only the password. Guest Add and Edit links lead to
+sign-in. After signing in, select the action again. After five failed attempts
+in one minute, wait a minute before retrying.
 
-    DATABASE_PATH=C:\PhoneCatalog\data\katalogos.sqlite
+- **Εισαγωγή Νέας Εγγραφής** adds a record. **Ενημέρωση** opens an existing
+  record. Short name and phone are required. Leading zeros, punctuation and
+  extensions are preserved. Full title, location and multiline remarks are
+  optional. Use **Επιστροφή στην αρχική σελίδα** to leave without saving.
+- **Διαγραφή** requires confirmation. Check the name and number. **Ακύρωση**
+  or Escape cancels and preserves the filter. If confirmation is unavailable,
+  reload with scripts enabled.
+- Correct highlighted fields and submit again. If a record changed or vanished,
+  copy any needed text before leaving, reopen the current entry if available
+  and compare before editing. A stale deletion needs a fresh selection.
+- Errors stay visible. Close a success notice with **Κλείσιμο** when available.
+  A saved change and a failed reload can both be reported. If the outcome is
+  unclear or the connection broke, **check the directory before repeating a
+  change**. Separate Add submissions can create duplicates.
 
-Alternatively, set `KATALOGOS_DB_PATH` to an absolute path. Environment
-settings take precedence over the corresponding text files. If any existing database or configuration is present, first-launch setup is skipped; a missing configured database is reported as an error rather than silently being replaced.
+Select **Αποσύνδεση** when done. An unexpired login can survive browser or
+server restart. The default lifetime is 20 minutes. Reading and searching do
+not renew it. Saving the session, including showing a queued notice, can renew
+it. After expiry sign in and reopen the form. Rejected drafts may be lost.
 
-For advanced manual setup only, an **empty** database can also be created with the provided `schema.sql` and SQLite command-line tool. In PowerShell, from the extracted directory:
+## Configure the server
 
-    if (Test-Path .\katalogos.sqlite) { throw "Database already exists" }
-    sqlite3 .\katalogos.sqlite ".read schema.sql"
+Stop the server. Edit only `settings.toml` in the printed data folder.
+Built-in `core/defaults.toml` loads first, then `app/defaults.toml`, then your
+settings, one key at a time. [settings.example.toml](settings.example.toml)
+is a commented reference. Keep catalog defaults for language, features,
+password mode and database identity. Edit existing sections in place.
 
-Only use this command for a new empty catalog. For manual setup, also create `password.txt` containing a strong password on one line (or set `KATALOGOS_ADMIN_PASSWORD`) and `server.txt` with `HOST=127.0.0.1` and `PORT=5003` unless configuring a trusted LAN. If you already have a catalog, use your existing database instead. For an existing Access catalog, follow the one-time conversion below.
+```toml
+[server]
+# An unused port from 1 to 65535. Default 5003.
+port = 5010
+[authentication]
+# Session lifetime in minutes, 1 to 1440. Default 20.
+session_minutes = 30
+```
 
-The release ZIP deliberately contains **no live database, password, or
-deployment-specific configuration**. Do not copy these from a different
-installation or commit real records or credentials to a repository.
+Remove a changed key to restore its default. Keep the file. After setup run
+`Katalogos.exe --check-config` to check settings and routes, then restart.
+Startup checks the actual database.
 
-### One-time conversion from Microsoft Access (.mdb)
+**Trusted LAN only.** For shared access set `host = "0.0.0.0"` under `[server]`.
+Limit inbound access to intended clients. The application leaves the firewall
+unchanged. Restart and test the server’s LAN address and port from a client.
+HTTP exposes passwords and cookies in transit. For HTTPS-only access use a
+trusted HTTPS reverse proxy with a private backend and `secure_cookie = true`
+under `[authentication]`. Keep it false for local HTTP.
 
-The bundled `access_to_sqlite.py` is an optional migration utility, not required for normal use of the Windows executable. It expects an Access database named `katalogos.mdb` with a table named `katalogos` and the existing catalog columns. Install Python and the Microsoft Access ODBC driver that matches its architecture (32-bit or 64-bit); the script specifically uses `Microsoft Access Driver (*.mdb)`. If your installed driver has a different name, adjust the connection string to match it.
+## Run at startup
 
-1. Make a separate working folder. Copy `access_to_sqlite.py` and a **copy** of the original Access database named `katalogos.mdb` into it. Keep the original unchanged.
-2. Open PowerShell in that folder and run:
+Complete setup interactively and stop the desktop server. In Task Scheduler
+create one startup task under a standard local account with batch logon,
+read/execute on the program and Modify on the data folder.
 
-       py -m venv .venv
-       .\.venv\Scripts\python.exe -m pip install pyodbc
-       if (Test-Path .\katalogos.sqlite) { throw "Database already exists" }
-       .\.venv\Scripts\python.exe access_to_sqlite.py
+1. Run whether logged on or not. Set **Program/script** to the absolute
+   `run-scheduled.cmd` path and **Start in** to the program folder. Include
+   the same data override in arguments if used. Never include a password.
+2. Allow manual starts, disable the time limit and select **Do not start a
+   new instance**. Scheduled runs skip prompts and the browser even when
+   `open_browser = true`. Use the executable directly for maintenance.
+3. Start the task and check a known entry. Start again and verify only one
+   server. Disable and end the task, confirm process and listener shutdown,
+   then enable and start it again. Keep [verified backups](UPGRADE.md).
 
-   The driver and the chosen Python installation must have matching architecture. The script creates `katalogos.sqlite` and copies the entries.
-3. Verify the resulting catalog (record count and sample entries) against the original before using it. Configure the application to use that SQLite file following the database instructions above.
+## Resolve a problem
 
-Perform this once. Do not delete, overwrite or repeatedly reconvert an active SQLite catalog: that would risk losing changes made in the web application. This migration script has not been tested with your particular Access database or ODBC driver.
+- For exit 2 read the console first. Check the data path, write permissions,
+  free space and port. Early failures may appear only there. For a failed
+  task check its result, stop it and run the same command in a terminal.
+- With the server stopped, `Katalogos.exe --set-password` prepares or resets
+  credentials locally, including missing or invalid `auth.json` in an otherwise
+  complete installation. It creates no database. Restart after a reset.
+  All browsers must sign in again.
+- After interruption preserve the folder. If only password setup completed,
+  verify the destination before confirming creation. Stop every process using
+  the folder before inspecting `.starter-setup.lock`. Remove only a confirmed
+  abandoned lock. For inconsistent markers or damaged storage, [restore a
+  complete set](UPGRADE.md). Never create markers or discard journals to force startup.
+- Give the administrator the **Κωδικός αναφοράς** if shown. Search private
+  `logs\application.log` under the data folder and its two older files
+  (`.1` and `.2`, rotation at 1 MiB by default). Without a reference use
+  the time and action. Check the server console if logging failed.
+  If in doubt, verify stored records before retrying.
 
-### Server configuration
-
-Example `server.txt` (new local setup):
-
-    HOST=127.0.0.1
-    PORT=5003
-
-| Variable | Purpose | Default |
-|---|---|---|
-| `KATALOGOS_DB_PATH` | Absolute SQLite database file path | `katalogos.sqlite` beside executable |
-| `KATALOGOS_ADMIN_PASSWORD` | Administrator password | Read `password.txt` |
-| `KATALOGOS_HOST` | Server bind address | New setup: `127.0.0.1`; legacy fallback without settings: `0.0.0.0` |
-| `KATALOGOS_PORT` | Listening port | `5003` |
-| `KATALOGOS_SECRET_KEY` | Optional strong, randomly generated session signing key | Random value on each server startup |
-
-With the default settings, open [http://127.0.0.1:5003](http://127.0.0.1:5003)
-on the server computer. Restart after changing settings. Without a configured
-session key, restarting invalidates previous login sessions.
-
-### Scheduled startup
-
-After completing first-launch setup or configuring an existing catalog, use Windows Task Scheduler to run `run-scheduled.cmd` in its extracted folder
-with a suitable user account that has access to the configured catalog. It runs
-without opening a browser and writes console output to the `logs` subfolder.
-Make sure the server is not already running on the configured port.
-
-## Usage
-
-- **Search (Αναζήτηση):** type a name, phone number, title, location or note.
-  Greek and Greeklish are supported. Press Esc to clear the filter.
-- **Add (Εισαγωγή Νέας Εγγραφής):** sign in as administrator, enter the short
-  name and phone number (both required), and optionally the full title,
-  location and comments.
-- **Edit (Ενημέρωση):** select the record, modify fields and save. Optional
-  fields may be cleared completely.
-- **Delete (Διαγραφή):** sign in as administrator, select the record and confirm.
-  Deleting removes the record from the database, so maintain regular backups.
-- **Export (Εξαγωγή σε Excel):** download the full catalog as an XLSX workbook.
-  Export is not limited to the currently filtered rows.
-- **Logout (Αποσύνδεση):** ends the administrator session. Inactive sessions
-  time out after 20 minutes.
-
-Empty optional values are displayed as `Δ/Υ` in the list and as blank fields
-in the editor. The original database format is unchanged.
-
-## Upgrade an existing installation
-
-Stop the old server or scheduled task, back up your database and settings,
-and unzip the new version into a new folder. Reuse the old configuration or
-copy the stopped database as appropriate. Follow [UPGRADE.md](UPGRADE.md)
-for detailed steps and rollback guidance. Do not overwrite your database.
-
-## License
-
-See [LICENSE](LICENSE).
+[License](LICENSE) · [Developer build and release guide](https://github.com/stef-k/Phone-Catalog/blob/main/docs/configuration.md)
