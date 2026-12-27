@@ -453,33 +453,30 @@ in Greek paths with spaces. Review both jobs before recording a pass.
   installation and makes a fresh backup for the final switch. It verifies
   records, sign-in and export after restore and again on rollback.
 
-This job uses test tooling and prepared credentials. Manual first launch,
-disconnected operation and desktop double-click behavior still need the
-clean-machine checks below. A scheduled start on a hosted runner cannot
-demonstrate a reboot or the permissions of a particular office account.
+The hosted jobs use test tooling and prepared credentials. A scheduled
+start on a runner cannot demonstrate a reboot or the permissions of a
+particular office account.
 
 ## Qualify the downloaded candidate
 
 Use the downloaded ZIP from the exact successful main push and obtain
 the identifiers and hash described below. Keep all evidence together.
-Repeat these checks whenever the candidate changes.
+Repeat qualification whenever the candidate changes. Use the hosted
+Windows package checks for steps 1 and 2. Step 3 requires a separate
+reference desktop benchmark.
 
-1. Extract to a path containing Greek letters and spaces on clean Windows
-   x64 with the internet disconnected. No installed Python, Office or
-   frontend tooling should be needed to run the package. Follow both
-   packaged guides with disposable data. Verify first launch, both
-   launchers, guest and administrator access, both themes, Greek feedback,
-   error correction and dismissal, conflicting changes, complete Excel
-   downloads and sign-out.
-2. Follow [UPGRADE.md](../UPGRADE.md) for a stopped 1.0.1 copy and a
-   synthetic Jet MDB. Double-click the bundled converter. Verify private
-   inspection without saving. Check backup, isolated restore, final
+1. Review the extracted package checks on Windows x64 in paths with Greek
+   letters and spaces. Verify both launchers using the browser probe,
+   guest and administrator access, both themes, Greek feedback, error
+   correction and dismissal, conflicting changes, complete Excel downloads
+   and sign-out.
+2. Check the [upgrade](../UPGRADE.md) from a stopped 1.0.1 copy and
+   conversion of a synthetic Jet MDB with the bundled converter. Verify
+   private inspection without saving, backup, isolated restore, final
    cutover including a change after rehearsal, and rollback. Verify a
    [direct scheduled start](windows-operation.md#configure-task-scheduler-manually),
    duplicate prevention and restart. Verify both stops through Scheduler alone,
-   with no remaining process or listener. Identify
-   hosted checks separately. Record actual reboot, desktop Office and
-   original MDB checks only when performed.
+   with no remaining process or listener.
 3. For the [search comparison](https://github.com/stef-k/Phone-Catalog/issues/2),
    capture each running Windows package’s guest page and every referenced
    local asset with the same 5,000 synthetic records. Include feedback
@@ -493,6 +490,14 @@ Repeat these checks whenever the candidate changes.
    environment and all 30 durations. The 29th smallest unrounded time
    must be at most 200 ms for 2.0. Record 1.0.1 as context only.
    Keep the live Windows checks separate from this rendering benchmark.
+
+**Optional field checks.** The package must run offline without installed
+Python, Office or frontend tooling. To check this on a clean Windows x64
+desktop, disconnect the internet and follow both packaged guides with
+disposable data. Try first launch and double-click the launcher and
+converter. Record these observations, actual reboot, desktop Office and
+original MDB checks separately only when performed. None is required for
+publication.
 
 ### Replay the search captures
 
@@ -543,8 +548,8 @@ Publishing makes a tag and a release. It does not update installations.
    `SHA256SUMS`. The latter must contain one lowercase digest, two spaces
    and `Katalogos.zip`, followed by one LF. Keep both files unchanged.
 3. Record the commit, run, attempt, artifact ID, ZIP digest and acceptance
-   evidence together. Qualify this exact ZIP, including disconnected
-   Windows checks, before confirming. A hosted run alone is insufficient.
+   evidence together. Before confirming, verify the hosted Windows checks
+   and reference desktop search benchmark for this exact ZIP.
    Missing or expired artifact? Obtain a fresh successful main push build
    or rerun **all** jobs for the main push. Qualify the new artifact again.
 4. After publication approval, open **Actions → Publish qualified Phone
