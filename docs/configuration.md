@@ -38,12 +38,37 @@ Press Ctrl+C to stop the server. Windows CI runs the configuration and
 source checks for pull requests and pushes to `feature/catalog-v2` and
 `main`. This stage produces no release or deployment package.
 
+## Sign in as administrator
+
+Open the catalog and choose **Είσοδος**. On a narrow screen, expand
+**Εναλλαγή πλοήγησης** first. Enter the single administrator password
+under **Κωδικός Διαχειριστή**. There is no username. Choose **Είσοδος**
+to reach the directory or **Επιστροφή στην αρχική σελίδα** to browse
+without signing in.
+
+If the password is wrong, the Greek alert stays visible until you submit
+again or leave the page. After five failed attempts from the same address
+within a minute, wait a full minute before trying again. A successful
+sign-in clears the count. If a form has expired, reload it and sign in
+again if needed.
+
+Use **Αποσύνδεση** before leaving a shared computer. Closing the browser
+or restarting the server can leave a session active. The default lifetime
+is 20 minutes. Ordinary reads do not extend it. Saving session changes,
+including adding or consuming a notification, can renew it. Closing a
+notice on the page does not renew access.
+
 ## Password setup and recovery
 
 With the server stopped, use `.\.venv\Scripts\python.exe main.py --set-password`
 to prepare credentials ahead of time, rotate the password or recover missing
 or invalid `auth.json` in an otherwise complete installation. This command
-never creates a database. A prepared folder contains only `settings.toml`,
+never creates a database. Enter the same 12–1024 character password
+twice at the local prompts. On cancellation with Ctrl+C, a mismatch or
+an invalid length, the existing password stays unchanged. After a successful
+reset, restart the server. Everyone must sign in again.
+
+A prepared folder contains only `settings.toml`,
 `.initialized`, `auth.json`, `.auth-initialized` and optionally
 `settings.example.toml`. A warning at the next launch means setup could have
 been interrupted. Check the destination before confirming creation.
@@ -109,10 +134,8 @@ The generated reference describes the wider starter. The catalog requires
 `features.logging=true`, `features.uploads=false`, `features.database=true`
 and `database.confirm_creation=true`. Choose `database.filename` (a local
 `.sqlite` or `.db` filename) only before creation. Invalid overrides
-stop every command, including setup. Ordinary reads do not extend the
-session. Saving session changes can renew it. An unexpired session can
-survive restart. Resetting the password locally and restarting signs
-everyone out.
+stop every command, including setup. Set `authentication.session_minutes`
+to a whole number from 1 to 1440 to change the session lifetime.
 
 ## Network and older installations
 

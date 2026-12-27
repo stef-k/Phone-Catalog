@@ -42,7 +42,7 @@ def register(app):
 def register_routes(app):
     """Register the same routes for startup and storage-free configuration checks."""
     require_catalog_settings(app.config["STARTER_SETTINGS"], app.extensions["starter_messages"])
-    require_templates(app, "directory.html")
+    require_templates(app, "directory.html", "starter_login.html")
 
     @app.get("/")
     def directory():
