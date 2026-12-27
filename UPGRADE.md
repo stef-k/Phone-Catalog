@@ -4,15 +4,15 @@
 
 ## Ελληνικά
 
-**Για κενό κατάλογο** ακολουθήστε την [πρώτη εγκατάσταση](docs/guide.el.md).
+**Για κενό κατάλογο** ακολουθήστε την [πρώτη εγκατάσταση](docs/guide.el.md#από-πού-ξεκινώ).
 Για υπάρχοντα δεδομένα κάντε πρώτα πρόβα με αντίγραφα σε ιδιωτικό υπολογιστή.
 Κρατήστε ανέπαφα την παλιά εφαρμογή και τα δεδομένα. Αποσυμπιέστε τη νέα
 έκδοση σε διαφορετικό φάκελο. Εκτελέστε τις εντολές από τη γραμμή εντολών
 μέσα στον νέο φάκελο `Katalogos` με δικές σας απόλυτες τοπικές διαδρομές.
 Χρησιμοποιείτε το ίδιο `--data-dir` σε κάθε εντολή για τη συγκεκριμένη εγκατάσταση.
 
-Αν έχετε ήδη έκδοση 2.0, προχωρήστε στην ενότητα **Αντίγραφο ασφαλείας
-και επαναφορά 2.0**. Η εντολή `--import-sqlite` αφορά μόνο παλαιότερα δεδομένα.
+Αν έχετε ήδη έκδοση 2.0, προχωρήστε στην ενότητα [Αντίγραφο ασφαλείας
+και επαναφορά 2.0](#αντίγραφο-ασφαλείας-και-επαναφορά-20). Η εντολή `--import-sqlite` αφορά μόνο παλαιότερα δεδομένα.
 
 ### Από Access ή SQLite 1.0.1
 
@@ -21,7 +21,7 @@
 με εργασία CMD, ελέγξτε μια γνωστή εγγραφή και σημειώστε τη θύρα και το PID
 στην Εποπτεία πόρων. Απενεργοποιήστε και τερματίστε την εργασία. Τα Windows
 μπορεί να σταματήσουν μόνο το CMD. Περιμένετε έως 45 δευτερόλεπτα. Αν η θύρα
-δέχεται ακόμη συνδέσεις, ακολουθήστε το [βήμα 4 του Χρονοπρογραμματιστή](docs/guide.el.md)
+δέχεται ακόμη συνδέσεις, ακολουθήστε το [βήμα 4 του Χρονοπρογραμματιστή](docs/guide.el.md#διακοπή-της-προγραμματισμένης-εργασίας)
 για αναγκαστική διακοπή μόνο αφού ελέγξετε ξανά εγγραφή, θύρα, PID,
 λογαριασμό, διαδρομή εκτελέσιμου και ότι δεν γίνονται εγγραφές. Αν έχετε
 αμφιβολίες, αφήστε την εργασία απενεργοποιημένη και καλέστε τον διαχειριστή.
@@ -119,7 +119,7 @@
 το αντίγραφο της πρόβας. Ελέγξτε ξανά έναντι της παλιάς βάσης, μαζί με τις
 αλλαγές μετά την πρόβα. Ενημερώστε ταυτόχρονα τις διαδρομές προγράμματος
 και δεδομένων για εκκίνηση από επιφάνεια εργασίας και από εργασίες.
-Μόνο τώρα [αλλάξτε την ενέργεια](docs/guide.el.md) της απενεργοποιημένης
+Μόνο τώρα [αλλάξτε την ενέργεια](docs/guide.el.md#αυτόματη-εκκίνηση) της απενεργοποιημένης
 εργασίας CMD, αν υπάρχει. Η εργασία πρέπει να εκκινεί απευθείας
 το νέο `Katalogos.exe` με όρισμα `--scheduled` και τυχόν `--data-dir`.
 Επαναφέρετε τις επιθυμητές ρυθμίσεις και ελέγξτε τη σύνδεση, με HTTPS όπου
@@ -148,13 +148,13 @@
 
 ## English
 
-**Starting empty?** Follow [new installation](docs/guide.md). For existing records,
+**Starting empty?** Follow [new installation](docs/guide.md#start-here). For existing records,
 rehearse privately with copies first. Keep the old program and data intact.
 Extract the new package into a separate folder. Run these commands in Command
 Prompt in the new `Katalogos` folder. Substitute your own absolute local paths
 and use the same `--data-dir` for every command on a given installation.
 
-If you already use 2.0, go to **Back up and restore a 2.0 installation**.
+If you already use 2.0, go to [Back up and restore a 2.0 installation](#back-up-and-restore-a-20-installation).
 The `--import-sqlite` command is for legacy data only.
 
 ### From Access or SQLite 1.0.1
@@ -163,7 +163,7 @@ The `--import-sqlite` command is for legacy data only.
 and freeze writes. If a CMD task runs the old server, check a known entry
 and record the listening port and PID in Resource Monitor. Disable and end
 the task. Windows may stop only CMD. Wait up to 45 seconds. If the listener
-remains, follow [Scheduler step 4](docs/guide.md) for a forced stop only after
+remains, follow [Scheduler step 4](docs/guide.md#stop-the-scheduled-task) for a forced stop only after
 rechecking the entry, port, PID, account, executable path and absence of
 writes. If unsure, leave the task disabled and contact the administrator.
 Keep the task disabled and its action unchanged until cutover.
@@ -250,7 +250,7 @@ the procedure from a **fresh final backup** into a new empty folder, including
 Access conversion where applicable. Keep the rehearsal copy separate. Recheck
 against the stopped source, including changes made since rehearsal. Switch
 program and data paths for desktop and scheduled use together. Only now
-[change the action of the disabled CMD task](docs/guide.md), if present.
+[change the action of the disabled CMD task](docs/guide.md#run-at-startup), if present.
 The task must launch the new `Katalogos.exe` directly with `--scheduled`
 and any `--data-dir` override. Restore intended settings and verify login,
 including HTTPS where applicable.

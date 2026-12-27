@@ -22,7 +22,8 @@ def catalog(tmp_path):
 def test_directory_order_and_display(catalog):
     client, db = catalog
     empty = client.get("/").text
-    assert "ΕΝΕΡΓΕΙΕΣ" in empty
+    assert "ΕΝΕΡΓΕΙΕΣ" in empty and "Ο κατάλογος είναι κενός." in empty
+    assert "Δεν βρέθηκαν εγγραφές." not in empty
     # The unenhanced directory must be usable until the local modules load.
     assert re.search(r'<input [^>]*id="search"[^>]* disabled>', empty)
     assert "Φορτώστε ξανά" in empty
@@ -59,8 +60,12 @@ def test_directory_order_and_display(catalog):
         cells = re.findall(r'<td data-search-cell>(.*?)</td>', page.text, re.S)
         assert len(cells) == 5 * len(records)
         assert cells[:5] == ["Άγγελος", "00\ufffd12", "Δ/Υ", " ", "&lt;b&gt;"]
+        assert "Ο κατάλογος είναι κενός." not in page.text
+        target = "Ανταποκριτής: Άγγελος — Αριθμός: 00\ufffd12"
+        assert f'aria-label="Ενημέρωση — {target}"' in page.text
         if admin:
-            assert "Αριθμός: 00\ufffd12" in page.text
+            assert f'aria-label="Διαγραφή — {target}"' in page.text
+            assert f'data-starter-confirm="{target}"' in page.text
             assert record_snapshot(imported) in page.text
         assert cells[-10:] == ["Δ/Υ"] * 10
         head = client.head("/")
@@ -76,6 +81,7 @@ def test_storage_unavailable_and_recovery(catalog):
     assert page.status_code == 503 and 'role="alert"' in page.text
     assert "Ο κατάλογος δεν είναι διαθέσιμος αυτή τη στιγμή." in page.text
     assert 'href="/">Δοκιμάστε ξανά' in page.text and "<table" not in page.text
+    assert "Ο κατάλογος είναι κενός." not in page.text and "Δεν βρέθηκαν εγγραφές." not in page.text
     assert not db.path.exists()
     saved.rename(db.path)
     page = client.get("/")

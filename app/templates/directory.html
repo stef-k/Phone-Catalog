@@ -1,6 +1,12 @@
 {% extends "base.html" %}
 {% block styles %}
   <style>
+    #search:not(:focus) { border-color: var(--accent); }
+    /* Follow the starter's row visibility through typing, Escape and history restoration. */
+    .no-matches { display: none; }
+    #search:enabled ~ .table-responsive:not(:has(#results > tr:not([hidden]))) + div .no-matches {
+      display: block;
+    }
     [data-search-cell] { white-space: pre-wrap; overflow-wrap: anywhere; }
 
     /* Independent rows let the browser defer offscreen layout when a search restores thousands of matches. */
@@ -52,6 +58,7 @@
     <a class="btn btn-outline-primary mb-3" href="{{ url_for('export_excel') }}" aria-describedby="export-help">Εξαγωγή σε Excel</a>
     <p class="form-text" id="export-help">Εξάγονται όλες οι εγγραφές, ανεξάρτητα από την αναζήτηση. Πάνω από 10.000 εγγραφές θα λάβετε αρχείο ZIP.</p>
     {% if administrator and records %}
+      {% set delete_label = starter_text('confirm.accept') %}
       <p>Αν δεν λάβετε απάντηση, ελέγξτε τον κατάλογο πριν επαναλάβετε τη διαγραφή.</p>
       {% include "components/confirm.html" %}
     {% endif %}
@@ -74,14 +81,17 @@
                 <td data-search-cell>{{ directory_value(value) }}</td>
               {% endfor %}
               <td>
-                <a class="btn btn-outline-primary btn-sm" href="{{ url_for('edit', raw_id=record['ID']) }}">Ενημέρωση</a>
+                {% set contact %}Ανταποκριτής: {{ directory_value(record['antapokritis']) }} — Αριθμός: {{ directory_value(record['arithmos']) }}{% endset %}
+                <a class="btn btn-outline-primary btn-sm" href="{{ url_for('edit', raw_id=record['ID']) }}"
+                   aria-label="Ενημέρωση — {{ contact }}">Ενημέρωση</a>
                 {% if administrator %}
                   <form method="post" action="{{ url_for('delete', raw_id=record['ID']) }}"
                         class="mt-1" data-starter-submit-once>
                     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                     <input type="hidden" name="snapshot" value="{{ record_snapshot(record|list) }}">
                     <button class="btn btn-danger btn-sm" type="button" disabled data-confirm-danger
-                            data-starter-confirm="Ανταποκριτής: {{ directory_value(record['antapokritis']) }} — Αριθμός: {{ directory_value(record['arithmos']) }}">{{ starter_text('confirm.accept') }}</button>
+                            aria-label="{{ delete_label }} — {{ contact }}"
+                            data-starter-confirm="{{ contact }}">{{ delete_label }}</button>
                   </form>
                 {% endif %}
               </td>
@@ -90,5 +100,12 @@
         </tbody>
       </table>
     </div>
+    {% if records %}
+      <div aria-live="polite">
+        <p class="no-matches mt-3">Δεν βρέθηκαν εγγραφές.</p>
+      </div>
+    {% else %}
+      <p class="mt-3">Ο κατάλογος είναι κενός.</p>
+    {% endif %}
   {% endif %}
 {% endblock %}
