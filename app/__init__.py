@@ -6,6 +6,7 @@ from core.presentation import require_templates
 
 from .directory import directory
 from .editor import add, delete, edit
+from .recovery import http_error, protected
 from .storage import validate_managed
 
 
@@ -45,7 +46,9 @@ def register_routes(app):
     require_catalog_settings(app.config["STARTER_SETTINGS"], app.extensions["starter_messages"])
     require_templates(app, "directory.html", "starter_login.html", "contact.html", "contact_recovery.html",
                       "components/confirm.html")
-    app.add_url_rule("/", view_func=directory)
-    app.add_url_rule("/add", view_func=add, methods=("GET", "POST"))
-    app.add_url_rule("/edit/<raw_id>", view_func=edit, methods=("GET", "POST"))
-    app.add_url_rule("/delete/<raw_id>", view_func=delete, methods=("POST",))
+    app.add_url_rule("/", view_func=protected(directory))
+    app.add_url_rule("/add", view_func=protected(add), methods=("GET", "POST"))
+    app.add_url_rule("/edit/<raw_id>", view_func=protected(edit), methods=("GET", "POST"))
+    app.add_url_rule("/delete/<raw_id>", view_func=protected(delete), methods=("POST",))
+    for status in (400, 403, 404, 405, 413):
+        app.register_error_handler(status, http_error)

@@ -23,7 +23,7 @@
   <h1 id="directory-title">Τηλεφωνικός Κατάλογος</h1>
   {% if unavailable %}
     <div tabindex="-1" autofocus>
-      {{ feedback.alert("Ο κατάλογος δεν είναι διαθέσιμος αυτή τη στιγμή.", "error") }}
+      {{ feedback.alert(unavailable, "error") }}
     </div>
     {% if not get_flashed_messages() %}
       <p>Ελέγξτε τον κατάλογο πριν επαναλάβετε κάποια αλλαγή.</p>

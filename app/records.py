@@ -58,25 +58,48 @@ def fetch_record(connection, key, snapshot=None):
     return tuple(row)
 
 
+def _primary(error):
+    """Rollback and close can each mask a preceding error during context exit."""
+    seen = set()
+    while error.__context__ is not None and not error.__suppress_context__ and id(error) not in seen:
+        seen.add(id(error))
+        error = error.__context__
+    return error
+
+
+@contextmanager
+def read_records():
+    """Surface the original read error when rollback or close also fails."""
+    try:
+        with get_database().read() as connection:
+            yield connection
+    except Exception as error:
+        primary = _primary(error)
+        if primary is error:
+            raise
+        raise primary from None
+
+
 @contextmanager
 def write_record():
-    """Separate an aborted operation from failure leaving the starter transaction."""
-    primary = None
-    committing = False
+    """Track only confirmed state transitions across the starter transaction."""
+    phase = "open"
     try:
         with get_database().write() as connection:
-            try:
-                yield connection
-            except Exception as exc:
-                primary = exc
-                raise
-            committing = True
-    except (MissingRecord, StaleRecord):
-        raise
-    except Exception as exc:
-        # A second failure during rollback or close must not replace the first.
-        uncertain = committing or (primary is not None and exc is not primary)
-        raise WriteFailure(primary or exc, uncertain) from exc
+            phase = "write"
+            yield connection
+            phase = "commit"
+        request.catalog_write = "committed"
+    except Exception as error:
+        primary = _primary(error)
+        if phase == "write":
+            request.catalog_write = "rolled_back" if primary is error else "unknown"
+        elif phase == "commit":
+            request.catalog_write = "unknown"
+        if isinstance(primary, (MissingRecord, StaleRecord)):
+            request.catalog_write = "none"
+            raise primary from None
+        raise WriteFailure(primary, getattr(request, "catalog_write", None) == "unknown") from error
 
 
 def line_endings(value):
