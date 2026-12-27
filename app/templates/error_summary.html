@@ -1,0 +1,7 @@
+{% import "components/feedback.html" as feedback with context %}
+<div id="current-error" tabindex="-1">{{ feedback.alert(message, "error") }}</div>
+<script>
+  if (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+    document.getElementById('current-error').focus();
+  }
+</script>

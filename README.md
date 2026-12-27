@@ -49,7 +49,10 @@ once with `--open-browser` or `--no-browser`. Run one server per data folder.
 - Type or paste into **Αναζήτηση**. Search runs locally across the five displayed
   fields. Try `angelos` for Άγγελος. Accents and case do not matter. Internal
   spaces and punctuation do. `Δ/Υ` marks blank values and matches `d/y`.
-- Press Escape to dismiss an open dialog or menu first, then to clear search.
+  An imported NUL character appears as `�`. Check the original before dialing.
+- Use the menu button to open and close mobile navigation. Escape can
+  clear the search while that menu stays open. In a delete confirmation,
+  Escape cancels and keeps the filter. In the search field, Escape clears it.
   Reload for other users’ changes. If search is disabled, browse the complete
   list and reload with JavaScript enabled. Scroll the table sideways for row
   actions. On narrow screens expand the menu for **Θέμα** and **Είσοδος**.
@@ -93,8 +96,15 @@ it. After expiry sign in and reopen the form. Rejected drafts may be lost.
 Stop the server. Edit only `settings.toml` in the printed data folder.
 Built-in `core/defaults.toml` loads first, then `app/defaults.toml`, then your
 settings, one key at a time. [settings.example.toml](settings.example.toml)
-is a commented reference. Keep catalog defaults for language, features,
-password mode and database identity. Edit existing sections in place.
+describes the wider starter. Some of its options prevent the catalog
+from starting. For `logging.level` use only `"INFO"` (default) or `"DEBUG"`.
+Leave these required defaults in place to keep all commands working.
+
+`app.locale="el"`, `features.authentication=true`,
+`authentication.mode="password"`, `authentication.require_login=false`,
+`features.logging=true`, `features.uploads=false`, `features.database=true`
+and `database.confirm_creation=true`. Remove conflicting overrides.
+Keep the database identity unchanged. Edit existing sections in place.
 
 ```toml
 [server]
@@ -118,29 +128,49 @@ under `[authentication]`. Keep it false for local HTTP.
 
 ## Run at startup
 
-Complete setup interactively and stop the desktop server. In Task Scheduler
-create one startup task under a standard local account with batch logon,
-read/execute on the program and Modify on the data folder.
+Complete setup interactively and stop the desktop server. Use one startup
+task under a standard local account with batch logon, read/execute on the
+program and Modify on the data folder.
 
-1. Run whether logged on or not. Set **Program/script** to the absolute
-   `run-scheduled.cmd` path and **Start in** to the program folder. Include
-   the same data override in arguments if used. Never include a password.
+**Upgrading from 1.0.1?** Follow the [offline upgrade steps](UPGRADE.md)
+before copying any data. The online backup command requires 2.0.
+
+**Existing 2.0 task using CMD?** Finish edits, freeze writes and take a
+[verified backup](UPGRADE.md). Note the listener PID as in step 3. Disable
+and end the old task, then verify shutdown as in steps 4–5. Windows can
+end only the command host and leave its child running. Once stopped,
+replace the action in the same task as below. Keep `run-scheduled.cmd`
+for compatible scripts. Scheduler needs to control the executable directly.
+
+1. In Task Scheduler choose **Run whether user is logged on or not**
+   and an **At startup** trigger. Use **Start a program**. For example,
+   if the extracted folder is `C:\Apps\Katalogos`, set these fields.
+
+   | Field | Value |
+   | --- | --- |
+   | Program/script | `C:\Apps\Katalogos\Katalogos.exe` |
+   | Add arguments | `--scheduled` |
+   | Start in | `C:\Apps\Katalogos` |
+
+   Use your actual absolute paths. For an external data folder use
+   `--scheduled --data-dir "C:\Office Data\Catalog"` in **Add arguments**.
+   Never include a password.
 2. Allow manual starts, disable the time limit and select **Do not start a
    new instance**. Scheduled runs skip prompts and the browser even when
    `open_browser = true`. Use the executable directly for maintenance.
-3. Start the task and check a known entry. Start again and verify only one
+3. Enable and start the task. Check a known entry. Start again and verify only one
    server. Before stopping, finish edits, freeze writes and take a
    [verified backup](UPGRADE.md). In Resource Monitor under **Network →
    Listening Ports**, note the PID of `Katalogos.exe` on your configured port.
-4. Disable and end the task. Wait up to 45 seconds. Windows may end only
-   the command window. If the listener remains, check the same port and PID
-   again. In Task Manager under **Details**, verify the user name matches the
+4. Disable and end the task. Wait up to 45 seconds. If the listener
+   remains, check the known entry and the same port and PID again.
+   In Task Manager under **Details**, verify the user name matches the
    task account and the image path matches this installation. Only if all
    match and no writes are in progress, use **End task** on that PID.
    This forces the server to stop. If unsure, leave the task disabled and
    contact the administrator.
 5. Confirm the process and listener are gone before maintenance or restart.
-   Enable and start the task again and check the same record.
+   Restart only with the direct executable action and check the same record.
 
 ## Resolve a problem
 

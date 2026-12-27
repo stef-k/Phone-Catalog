@@ -13,8 +13,20 @@
 
 ### Από Access ή SQLite 1.0.1
 
-Σταματήστε τις εφαρμογές, τις εργασίες και κάθε εγγραφή στη βάση.
-Αντιγράψτε για ασφάλεια ολόκληρη την παλιά εγκατάσταση και την πραγματική
+**Πριν από την πρόβα και ξανά πριν από το τελικό αντίγραφο**, ολοκληρώστε
+τις αλλαγές και σταματήστε τις εγγραφές. Αν ο παλιός διακομιστής εκκινεί
+με εργασία CMD, ελέγξτε μια γνωστή εγγραφή και σημειώστε τη θύρα και το PID
+στην Εποπτεία πόρων. Απενεργοποιήστε και τερματίστε την εργασία. Τα Windows
+μπορεί να σταματήσουν μόνο το CMD. Περιμένετε έως 45 δευτερόλεπτα. Αν η θύρα
+δέχεται ακόμη συνδέσεις, ακολουθήστε το [βήμα 4 του Χρονοπρογραμματιστή](README.el.md)
+για αναγκαστική διακοπή μόνο αφού ελέγξετε ξανά εγγραφή, θύρα, PID,
+λογαριασμό, διαδρομή εκτελέσιμου και ότι δεν γίνονται εγγραφές. Αν έχετε
+αμφιβολίες, αφήστε την εργασία απενεργοποιημένη και καλέστε τον διαχειριστή.
+Μέχρι τη μετάβαση αφήστε την εργασία απενεργοποιημένη με την ίδια ενέργεια.
+
+Σταματήστε όλες τις εφαρμογές, τις εργασίες και τις εγγραφές. Πριν από την
+αντιγραφή επιβεβαιώστε ότι η παλιά διεργασία έχει σταματήσει και η θύρα δεν
+δέχεται συνδέσεις. Αντιγράψτε ολόκληρη την παλιά εγκατάσταση και την πραγματική
 βάση, ακόμη και αν είναι αλλού.
 
 - **Access**. Ακολουθήστε τις [οδηγίες του μετατροπέα](migration/README.md)
@@ -96,12 +108,17 @@
 
 ### Τελική μετάβαση και επιστροφή
 
-Σταματήστε όλες τις εργασίες και τις εγγραφές. Διατηρήστε το πλήρες παλιό
-σύστημα. Επαναλάβετε τη διαδικασία από **νέο τελικό αντίγραφο** σε νέο κενό
+Σταματήστε όλες τις εργασίες και τις εγγραφές. Επαναλάβετε τους παραπάνω
+ελέγχους διακοπής. Επιβεβαιώστε ότι η παλιά
+διεργασία έχει σταματήσει και η θύρα δεν δέχεται συνδέσεις. Διατηρήστε
+το πλήρες παλιό σύστημα. Επαναλάβετε τη διαδικασία από **νέο τελικό αντίγραφο** σε νέο κενό
 φάκελο, μαζί με τη μετατροπή Access όπου χρειάζεται. Μη χρησιμοποιήσετε
 το αντίγραφο της πρόβας. Ελέγξτε ξανά έναντι της παλιάς βάσης, μαζί με τις
 αλλαγές μετά την πρόβα. Ενημερώστε ταυτόχρονα τις διαδρομές προγράμματος
 και δεδομένων για εκκίνηση από επιφάνεια εργασίας και από εργασίες.
+Μόνο τώρα [αλλάξτε την ενέργεια](README.el.md) της απενεργοποιημένης
+εργασίας CMD, αν υπάρχει. Η εργασία πρέπει να εκκινεί απευθείας
+το νέο `Katalogos.exe` με όρισμα `--scheduled` και τυχόν `--data-dir`.
 Επαναφέρετε τις επιθυμητές ρυθμίσεις και ελέγξτε τη σύνδεση, με HTTPS όπου
 χρησιμοποιείται. Επιτρέψτε αλλαγές σε ένα μόνο σύστημα.
 
@@ -136,7 +153,17 @@ and use the same `--data-dir` for every command on a given installation.
 
 ### From Access or SQLite 1.0.1
 
-Stop applications, tasks and all writers. Back up the entire old deployment
+**Before both the rehearsal copy and the final backup**, finish edits
+and freeze writes. If a CMD task runs the old server, check a known entry
+and record the listening port and PID in Resource Monitor. Disable and end
+the task. Windows may stop only CMD. Wait up to 45 seconds. If the listener
+remains, follow [Scheduler step 4](README.md) for a forced stop only after
+rechecking the entry, port, PID, account, executable path and absence of
+writes. If unsure, leave the task disabled and contact the administrator.
+Keep the task disabled and its action unchanged until cutover.
+
+Stop all applications, tasks and writers. Verify that both the old server
+process and its listener are gone before copying. Back up the old deployment
 and the actual database, including any external path.
 
 - **Access**. Follow the [converter guide](migration/README.md) for the
@@ -211,12 +238,16 @@ Never assume the old all-interfaces setting is appropriate.
 
 ### Final switch and rollback
 
-Stop all tasks and writers. Preserve the complete old deployment. Repeat
+Stop all tasks and writers. Repeat the shutdown checks above. Confirm the
+old server process and listener are gone. Preserve the complete old deployment. Repeat
 the procedure from a **fresh final backup** into a new empty folder, including
 Access conversion where applicable. Keep the rehearsal copy separate. Recheck
 against the stopped source, including changes made since rehearsal. Switch
-program and data paths for desktop and scheduled use together. Restore
-intended settings and verify login, including HTTPS where applicable.
+program and data paths for desktop and scheduled use together. Only now
+[change the action of the disabled CMD task](README.md), if present.
+The task must launch the new `Katalogos.exe` directly with `--scheduled`
+and any `--data-dir` override. Restore intended settings and verify login,
+including HTTPS where applicable.
 Permit edits in one system at a time.
 
 Before new writes, roll back by stopping the new instance and pointing

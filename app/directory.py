@@ -5,7 +5,7 @@ from flask import get_flashed_messages, render_template, request
 
 from core.helpers import record_snapshot
 
-from .records import read_records
+from .records import display_value, read_records
 from .recovery import STORAGE, busy, report, with_reference
 
 
@@ -31,6 +31,11 @@ def sort_records(records):
     records.sort(key=_short_name_key)
 
 
+def _directory_value(value):
+    """Use the same visible text for search cells and delete confirmation."""
+    return display_value(value) or "Δ/Υ"
+
+
 def directory():
     """Render for GET and HEAD so both detect storage and presentation failures."""
     try:
@@ -44,4 +49,4 @@ def directory():
     notices = get_flashed_messages(with_categories=True)
     dismissible = request.method == "GET" and bool(notices) and all(category == "success" for category, _ in notices)
     return render_template("directory.html", records=records, record_snapshot=record_snapshot,
-                           starter_flash_dismissible=dismissible)
+                           directory_value=_directory_value, starter_flash_dismissible=dismissible)

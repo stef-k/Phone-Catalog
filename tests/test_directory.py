@@ -6,6 +6,7 @@ import pytest
 from core.bootstrap import create_app
 from core.config import load_settings
 from core.database import Database
+from core.helpers import record_snapshot
 from core.security import set_password
 
 
@@ -29,6 +30,7 @@ def test_directory_order_and_display(catalog):
     for path in ("/static/search.js", "/_starter/table-search.js"):
         with client.get(path) as module:
             assert module.status_code == 200 and module.mimetype in ("text/javascript", "application/javascript")
+    imported = (0, "Άγγελος", "00\x0012", "", " ", "<b>")
     records = [
         (99, "Office", "001-24", "ΘΕΣΣΑΛΟΝΙΚΗ", "Βόλος", ""),
         (85, "Μαΐου", "+30 210", "Κέντρο", "Πάτρα", None),
@@ -39,7 +41,7 @@ def test_directory_order_and_display(catalog):
         (1, "Office", None, None, None, None),
         (6, None, None, None, None, None),
         (-1, "Νύχτα", "001-2", None, "", "A\r\nB"),
-        (0, "Άγγελος", "+30 210", "", " ", "<b>"),
+        imported,
         (23, None, None, None, None, None),
     ]
     with db.write() as conn:
@@ -56,7 +58,10 @@ def test_directory_order_and_display(catalog):
         ]
         cells = re.findall(r'<td data-search-cell>(.*?)</td>', page.text, re.S)
         assert len(cells) == 5 * len(records)
-        assert cells[:5] == ["Άγγελος", "+30 210", "Δ/Υ", " ", "&lt;b&gt;"]
+        assert cells[:5] == ["Άγγελος", "00\ufffd12", "Δ/Υ", " ", "&lt;b&gt;"]
+        if admin:
+            assert "Αριθμός: 00\ufffd12" in page.text
+            assert record_snapshot(imported) in page.text
         assert cells[-10:] == ["Δ/Υ"] * 10
         head = client.head("/")
         assert head.status_code == 200 and not head.data

@@ -56,29 +56,35 @@ def check_directory(url, expected):
         assert response.status == 200 and response.read(2) == b"PK"
 
 
-def desktop(folder, url, expected):
+def check_launcher(folder, url, expected, launcher):
     # Use an observable browser command on headless runners, not a desktop application.
-    command = f'cmd.exe /d /s /c ""{folder / "run.cmd"}""'
+    command = f'cmd.exe /d /s /c ""{folder / launcher}""'
+    desktop = launcher == "run.cmd"
+    ready = f"Serving at {url}".encode()
+    marker = f"LAUNCH {url}".encode() if desktop else ready
     env = dict(os.environ, BROWSER="cmd.exe /d /c echo LAUNCH %s")
-    output = folder.parent / "desktop.txt"
+    output = folder.parent / f"{launcher}.txt"
     with output.open("wb") as stream:
         process = subprocess.Popen(command, cwd=folder.parent, env=env, stdin=subprocess.DEVNULL,
                                    stdout=stream, stderr=subprocess.STDOUT)
         try:
             until = time.monotonic() + 30
             while process.poll() is None and time.monotonic() < until:
-                if f"LAUNCH {url}".encode() in output.read_bytes():
+                if marker in output.read_bytes():
                     break
                 time.sleep(0.2)
             else:
-                raise RuntimeError(f"Desktop launch failed (exit {process.poll()})")
+                raise RuntimeError(f"{launcher} failed (exit {process.poll()})")
             check_directory(url, expected)
-            log = output.read_bytes()
-            assert log.count(b"LAUNCH ") == 1 and log.index(b"Serving at ") < log.index(b"LAUNCH ")
         finally:
             if process.poll() is None:
                 subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], check=True, timeout=15)
             process.wait(timeout=10)
+    log = output.read_bytes()
+    if desktop:
+        assert log.count(b"LAUNCH ") == 1 and log.index(ready) < log.index(marker)
+    else:
+        assert b"LAUNCH " not in log
 
 
 def backup(folder):
@@ -117,7 +123,8 @@ def test_hosted_rehearsal(tmp_path):
     url = f"http://127.0.0.1:{port}/"
     expected = import_legacy(folder, port)
     snapshot = backup(folder)
-    desktop(folder, url, expected)
+    for launcher in ("run.cmd", "run-scheduled.cmd"):
+        check_launcher(folder, url, expected, launcher)
     subprocess.run(["pwsh", "-NoProfile", "-File", ROOT / "tests/check_scheduler.ps1",
                     "-Folder", folder, "-Port", str(port), "-RecordId", str(expected[0][0])], check=True, timeout=240)
     restore(folder, extract(archive, tmp_path / "Δοκιμή επαναφοράς"), snapshot, url, expected)
