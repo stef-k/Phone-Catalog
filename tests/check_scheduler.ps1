@@ -12,7 +12,7 @@ $name = "Catalog-Rehearsal-$([guid]::NewGuid())"
 $exe = Join-Path $Folder 'Katalogos.exe'
 $url = "http://127.0.0.1:$Port/"
 $marker = 'data-record-id="{0}"' -f $RecordId
-$output = Join-Path $Folder 'scheduled.txt'
+$user = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
 
 function Get-CatalogInstance {
     Get-Process -Name Katalogos -ErrorAction SilentlyContinue | Where-Object Path -eq $exe
@@ -24,12 +24,13 @@ function Confirm-CatalogListener {
     if ($servers.Count -ne 1 -or $servers[0].Id -ne $socket.OwningProcess) {
         throw 'Expected a single listener owned by the extracted server.'
     }
+    $server = Get-Process -Id $servers[0].Id -IncludeUserName
+    if ($server.Path -ne $exe -or $server.UserName -ne $user -or
+        (Get-ScheduledTask -TaskName $name).State -ne 'Running') {
+        throw 'Expected the running task to serve under its configured account and executable.'
+    }
     $page = Invoke-WebRequest -Uri $url -TimeoutSec 5
     if (!$page.Content.Contains($marker)) { throw 'Scheduled launcher opened the wrong catalog.' }
-    $log = Get-Content -LiteralPath $output -Raw
-    if (!$log.Contains("Serving at $url") -or $log.Contains('LAUNCH ')) {
-        throw 'Expected a ready server without a browser request.'
-    }
     return $servers[0].Id
 }
 
@@ -37,10 +38,9 @@ function Start-CatalogTask {
     Start-ScheduledTask -TaskName $name
     $until = [DateTime]::UtcNow.AddSeconds(35)
     while ([DateTime]::UtcNow -lt $until) {
-        if (Test-Path -LiteralPath $output) {
-            if (Select-String -LiteralPath $output -SimpleMatch "Serving at $url" -Quiet) {
-                return (Confirm-CatalogListener)
-            }
+        if ((Get-ScheduledTask -TaskName $name).State -eq 'Running' -and
+            (Get-NetTCPConnection -LocalPort $Port -LocalAddress 127.0.0.1 -State Listen -ErrorAction SilentlyContinue)) {
+            return (Confirm-CatalogListener)
         }
         Start-Sleep -Milliseconds 250
     }
@@ -51,42 +51,26 @@ function Stop-CatalogTask([int]$ServerId) {
     Disable-ScheduledTask -TaskName $name | Out-Null
     Stop-ScheduledTask -TaskName $name
     $until = [DateTime]::UtcNow.AddSeconds(45)
-    while ((Get-CatalogInstance) -and [DateTime]::UtcNow -lt $until) {
+    while ([DateTime]::UtcNow -lt $until) {
+        if ((Get-ScheduledTask -TaskName $name).State -eq 'Disabled' -and
+            !(Get-Process -Id $ServerId -ErrorAction SilentlyContinue)) {
+            break
+        }
         Start-Sleep -Milliseconds 250
     }
     if ((Get-ScheduledTask -TaskName $name).State -ne 'Disabled') {
         throw 'Task did not reach the disabled state.'
     }
 
-    $method = 'Task Scheduler alone'
-    if (Get-CatalogInstance) {
-        # Ending the CMD host can leave its server running. Recheck the exact
-        # listener and account before following the documented manual stop.
-        if ((Confirm-CatalogListener) -ne $ServerId) {
-            throw 'The remaining listener differs from the original server.'
-        }
-        $server = Get-Process -Id $ServerId -IncludeUserName
-        if ($server.Path -ne $exe -or $server.UserName -ne $user) {
-            throw 'The remaining process path or owner does not match the scheduled task.'
-        }
-        $method = 'manual stop of verified residual server after Task Scheduler End'
-        Stop-Process -InputObject $server -Force
-        $until = [DateTime]::UtcNow.AddSeconds(10)
-        while ((Get-CatalogInstance) -and [DateTime]::UtcNow -lt $until) {
-            Start-Sleep -Milliseconds 250
-        }
+    if ((Get-Process -Id $ServerId -ErrorAction SilentlyContinue) -or (Get-CatalogInstance) -or
+        (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)) {
+        throw "Task Scheduler failed to stop PID $ServerId or release port $Port."
     }
-    if ((Get-CatalogInstance) -or (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)) {
-        throw 'Shutdown left a process or listener.'
-    }
-    Write-Output "Verified shutdown of PID $ServerId on port $Port via $method."
+    Write-Output "Verified shutdown of PID $ServerId on port $Port via Task Scheduler alone."
 }
 
-# Echo the URL instead of opening a desktop browser. run.cmd uses the same probe.
-$launcher = Join-Path $Folder 'run-scheduled.cmd'
-$arguments = '/d /s /c "set "BROWSER=cmd.exe /d /c echo LAUNCH %s"& "{0}" > scheduled.txt 2>&1"' -f $launcher
-$action = New-ScheduledTaskAction -Execute $env:ComSpec -Argument $arguments -WorkingDirectory $Folder
-$user = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+# Scheduler must own the server process directly. Ending a CMD host can leave its child running.
+$action = New-ScheduledTaskAction -Execute $exe -Argument '--scheduled' -WorkingDirectory $Folder
 $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType S4U -RunLevel Limited
 $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero)
 Register-ScheduledTask -TaskName $name -Action $action -Principal $principal -Settings $settings | Out-Null
@@ -96,16 +80,15 @@ try {
     Start-Sleep -Seconds 2
     if ((Confirm-CatalogListener) -ne $first) { throw 'Duplicate start replaced the original listener.' }
     Stop-CatalogTask $first
-    Remove-Item -LiteralPath $output
     Enable-ScheduledTask -TaskName $name | Out-Null
     $second = Start-CatalogTask
     Stop-CatalogTask $second
     Write-Output "Verified scheduled PID $first, duplicate suppression, shutdown and restart PID $second."
+} catch {
+    # Emergency cleanup only after a failed assertion. Never credit this as a successful stop.
+    Stop-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
+    Get-CatalogInstance | Stop-Process -Force -ErrorAction SilentlyContinue
+    throw
 } finally {
-    try {
-        Stop-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
-        Get-CatalogInstance | Stop-Process -Force -ErrorAction SilentlyContinue
-    } finally {
-        Unregister-ScheduledTask -TaskName $name -Confirm:$false
-    }
+    Unregister-ScheduledTask -TaskName $name -Confirm:$false
 }
