@@ -1,5 +1,9 @@
 # Phone Catalog (Τηλεφωνικός Κατάλογος)
 
+> **2.0 development** · [Run the source checks](docs/configuration.md).
+> The operator instructions below apply to [1.0.1](https://github.com/stef-k/Phone-Catalog/releases/tag/1.0.1).
+> Keep the test checkout separate from an installed catalog.
+
 [Οδηγίες στα ελληνικά](README.el.md)
 
 A lightweight, self-hosted telephone directory. Staff can browse and search
@@ -114,25 +118,6 @@ Stop the old server or scheduled task, back up your database and settings,
 and unzip the new version into a new folder. Reuse the old configuration or
 copy the stopped database as appropriate. Follow [UPGRADE.md](UPGRADE.md)
 for detailed steps and rollback guidance. Do not overwrite your database.
-
-## Run or build from source
-
-On Windows with Python 3.13 installed, open PowerShell in the project folder:
-
-    py -3.13 -m venv .venv
-    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-    .\.venv\Scripts\python.exe app.py
-
-The same configuration and database rules apply in source mode, with files
-located next to `app.py`. Use a disposable database for development and tests,
-not a production catalog. Run the tests and build the executable:
-
-    .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py" -v
-    .\build-exe.ps1
-
-The build output is `dist\Katalogos\`. The GitHub Actions workflow runs the
-regression suite and tests the compiled executable using synthetic records before
-creating a clean Windows ZIP.
 
 ## License
 

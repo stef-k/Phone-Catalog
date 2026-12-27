@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ starter_text('accounts.manage') }}{% endblock %}
+{% block content %}
+<header class="d-flex flex-wrap align-items-center gap-3 mb-3">
+  <h1 class="me-auto mb-0">{{ starter_text('accounts.manage') }}</h1>
+  <a class="btn btn-primary" href="{{ url_for('starter_auth.new_user') }}">{{ starter_text('accounts.create') }}</a>
+</header>
+<p class="text-body-secondary">{{ starter_text('accounts.role_help') }}</p>
+<div class="table-responsive" tabindex="0" role="region" aria-label="{{ starter_text('accounts.region') }}">
+  <table class="table table-hover align-middle">
+    {% set labels = config.STARTER_SETTINGS.app.get('scopes', {}) %}
+    <thead>
+      <tr>
+        <th>{{ starter_text('auth.username') }}</th><th>{{ starter_text('accounts.role') }}</th>
+        {% if labels %}<th>{{ starter_text('accounts.scopes') }}</th>{% endif %}
+        <th>{{ starter_text('accounts.status') }}</th>
+        {% if config.STARTER_SETTINGS.authentication.track_last_login %}<th>{{ starter_text('accounts.last_login') }}</th>{% endif %}
+        <th>{{ starter_text('accounts.actions') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for user in users %}
+      <tr>
+        <th scope="row">
+          {{ user.username }}
+          {% if user.display_name != user.username %}
+            <span class="d-block fw-normal">{{ user.display_name }}</span>
+          {% endif %}
+        </th>
+        <td>{{ starter_text('role.' ~ user.role) }}</td>
+        {% if labels %}
+          <td>
+            {% for key in user.scopes %}
+              <span class="d-block">{{ labels[key] }}</span>
+            {% else %}
+              {{ starter_text('accounts.none') }}
+            {% endfor %}
+          </td>
+        {% endif %}
+        <td><span class="badge text-bg-{{ 'success' if user.enabled else 'secondary' }}">{{ starter_text('accounts.enabled' if user.enabled else 'accounts.disabled') }}</span></td>
+        {% if user.last_login is defined %}<td>{{ user.last_login or starter_text('accounts.no_login') }}</td>{% endif %}
+        <td>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="{{ url_for('starter_auth.edit_user', user_id=user.id) }}">{{ starter_text('form.edit') }}</a>
+            <a href="{{ url_for('starter_auth.reset_user', user_id=user.id) }}">{{ starter_text('accounts.reset') }}</a>
+            <a class="text-danger-emphasis" href="{{ url_for('starter_auth.delete_user', user_id=user.id) }}">{{ starter_text('form.delete') }}</a>
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
