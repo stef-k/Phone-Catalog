@@ -51,3 +51,7 @@ The generated application ID is `app-e0b86649bc47`. Keep it across builds
 and upgrades. Running the generator again would create a different ID.
 The starter core remains unchanged. Catalog functionality belongs in
 `app/` and catalog command handling in `main.py`.
+
+Include the [WebApp-Starter license](WebApp-Starter-LICENSE.txt) alongside
+the [Phone Catalog license](../LICENSE) in every distributed copy, including
+the Windows ZIP.
