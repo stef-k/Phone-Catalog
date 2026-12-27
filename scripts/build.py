@@ -17,7 +17,7 @@ def notices():
     """Collect license texts from the Windows interpreter and installed wheels."""
     python = Path(sys.base_prefix) / "LICENSE.txt"
     parts = [f"Python {sys.version}", python.read_text(encoding="utf-8")]
-    for package in ("pyinstaller", "flask", "werkzeug", "blinker", "itsdangerous", "click", "colorama",
+    for package in ("pyinstaller", "setuptools", "packaging", "flask", "werkzeug", "blinker", "itsdangerous", "click", "colorama",
                     "jinja2", "markupsafe", "waitress", "tomli-w", "openpyxl", "et-xmlfile", "lxml",
                     "nh3", "pillow", "typing-extensions"):
         dist = distribution(package)
