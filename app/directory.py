@@ -18,19 +18,24 @@ def _short_name_key(record):
     return (0 if "α" <= key[0] <= "ω" else 1), key, record["ID"]
 
 
-def ordered_records():
-    """Return original field values in Greek-first order with signed ID as tie-breaker."""
+def read_directory():
+    """Release the full snapshot before sorting or producing a download."""
     with read_records() as conn:
-        records = conn.execute(
+        return conn.execute(
             "SELECT ID, antapokritis, arithmos, pliris_titlos, stratopedo, paratirisis FROM katalogos"
         ).fetchall()
-    return sorted(records, key=_short_name_key)
+
+
+def sort_records(records):
+    """Order raw records by Greek-first short name and signed numeric ID."""
+    records.sort(key=_short_name_key)
 
 
 def directory():
     """Render for GET and HEAD so both detect storage and presentation failures."""
     try:
-        records = ordered_records()
+        records = read_directory()
+        sort_records(records)
     except STORAGE as error:
         report("WARNING" if busy(error) else "ERROR", "read", "failed", 503, error)
         message = with_reference("Ο κατάλογος δεν είναι διαθέσιμος αυτή τη στιγμή.")

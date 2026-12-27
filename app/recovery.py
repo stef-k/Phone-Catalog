@@ -19,6 +19,8 @@ CHECK = "Ελέγξτε τον κατάλογο πριν επαναλάβετε 
 
 def operation():
     """Routing failures such as 405 have no endpoint. Never log the raw URL."""
+    if request.path == "/export-to-excel":
+        return "export_excel"
     if request.endpoint:
         return {"directory": "list", "add": "add", "edit": "edit", "delete": "delete"}.get(request.endpoint)
     if request.path in ("/", "/add"):
@@ -61,13 +63,16 @@ def with_reference(message):
     return message
 
 
-def standalone(status):
+def standalone(status, *, guidance=None):
     """No template, flash, database, submitted text or technical details."""
     outcome = getattr(request, "catalog_write", "none")
-    guidance = {"committed": COMMITTED, "unknown": UNKNOWN, "rolled_back": ABORTED}.get(outcome, CHECK)
+    if guidance is None:
+        guidance = {"committed": COMMITTED, "unknown": UNKNOWN, "rolled_back": ABORTED}.get(outcome, CHECK)
     if request.method == "POST" and outcome == "none":
         guidance = ABORTED
     retry = ""
+    if status == 503 and request.endpoint == "export_excel":
+        retry = '<a href="/export-to-excel">Δοκιμάστε ξανά</a>'
     if status == 500 and request.method in ("GET", "HEAD") and re.fullmatch(r"/(add|edit/-?[0-9]+)", request.path):
         retry = f'<a href="{escape(request.path)}">Φορτώστε ξανά τη φόρμα</a>'
     return (

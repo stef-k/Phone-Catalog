@@ -1,7 +1,8 @@
 # Phone Catalog 2.0 development
 
 The rewrite is in progress. This source revision serves a Greek directory
-with instant search and administrator controls to add, edit and delete contacts.
+with instant search, full Excel downloads and administrator controls to add,
+edit and delete contacts.
 Use a fresh development checkout with disposable data. Keep any installed
 1.0.1 catalog and its settings in their original location.
 
@@ -39,6 +40,53 @@ warning persists, check that JavaScript is enabled and that the installation
 includes both `app/static/search.js` and `core/ui/table-search.js`. The catalog
 module maps Greek text to Latin letters in the original 1.0.1 order. The
 starter handles filtering, keyboard shortcuts and history restoration.
+
+## Download the entire directory
+
+Choose **Εξαγωγή σε Excel**. Anyone who can browse the directory can download
+all contacts. The link works without JavaScript and even with no matches.
+Each download reads the latest saved directory in its usual order. Your filter
+and the age of the open page have no effect. Keep the downloaded copy private.
+
+- Up to 10,000 contacts, open `katalogos.xlsx`. An empty directory gives
+  you a sheet with headings only.
+- Above 10,000, extract `katalogos-excel.zip`. Read `katalogos-001.xlsx`,
+  `katalogos-002.xlsx` and the remaining parts in order. Each part except
+  the last contains exactly 10,000 contacts. Every sheet is named `Katalogos`.
+
+The full title precedes the phone number in Excel. Phone numbers and other
+text remain literal, including leading zeros. IDs of 16 or more digits are
+text to preserve precision. Empty text and missing values both appear blank.
+Use a database backup for recovery.
+
+If a download is interrupted, discard the incomplete file and request a new
+one. It can contain newer changes. For a read or output error, try again
+later. Report persistent problems and any displayed reference to the
+administrator. A single cell beyond 32,767 UTF-16 code units or containing
+an unsupported XML character prevents the entire download. Have the
+administrator check the source data before retrying. The server holds a
+snapshot and the final download in memory per request. Allow for concurrent
+exports when sizing larger installations.
+
+## Prepare a CSV for manual Access import
+
+The separate `sqlite_to_access.py` script requires Python 3 and uses only its
+standard library. Run it in a fresh private working folder with a **verified
+standalone copy** of a SQLite backup named `katalogos.sqlite`. Copy the
+script there, too. Verify the folder, input name and absence of
+`katalogos.csv` before running `py -3 sqlite_to_access.py`. The script can
+create a missing database or overwrite an existing CSV. On failure discard
+the output, check the snapshot and permissions and retry in a fresh folder.
+
+Use Access **External Data → Text File** and select `katalogos.csv`. Choose
+UTF-8 without BOM, comma delimiting, double quotes and first row as field
+names. Use a compatible integer for ID and text columns for the remaining
+fields, allowing enough room for multiline remarks. The phone number comes
+before the full title in CSV. Do not open this file as a spreadsheet.
+Numbers beginning with + and formula-like text are literal import data.
+Check that Access supports the entire ID range, then compare the count,
+IDs and field values by ID before accepting the import. Empty strings and
+missing values both become empty fields.
 
 ## Add, inspect or edit a contact
 
