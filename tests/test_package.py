@@ -6,8 +6,7 @@ import pytest
 from scripts.package import REQUIRED, ROOT, SCRIPTS, validate_package
 
 
-def test_archive_rejects_bad_layout_identity_and_installation_state(tmp_path):
-    path = tmp_path / "Katalogos.zip"
+def package_members():
     members = {name: b"content" for name in REQUIRED}
     for name in (*SCRIPTS, "settings.example.toml"):
         members[name] = (ROOT / name).read_bytes()
@@ -15,6 +14,13 @@ def test_archive_rejects_bad_layout_identity_and_installation_state(tmp_path):
     pe = b"MZ".ljust(60, b"\0") + (64).to_bytes(4, "little") + b"PE\0\0"
     members["Katalogos.exe"] = members["_internal/python312.dll"] = pe + b"\x64\x86"
     members["migration/AccessMigration.exe"] = pe + b"\x4c\x01"
+
+    return members
+
+
+def test_archive_rejects_bad_layout_identity_and_installation_state(tmp_path):
+    path = tmp_path / "Katalogos.zip"
+    members = package_members()
 
     def archive(changes):
         with ZipFile(path, "w") as bundle:
