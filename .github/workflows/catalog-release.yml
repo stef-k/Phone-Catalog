@@ -34,3 +34,39 @@ jobs:
           JET_PYTHON: ${{ steps.jet.outputs.python-path }}
           SERVER_PYTHON: ${{ steps.server.outputs.python-path }}
         run: '& $env:SERVER_PYTHON -m pytest -q'
+      - name: Build and validate the Windows x64 catalog
+        run: .\build.ps1 -Python '${{ steps.server.outputs.python-path }}'
+      - name: Install Chromium for package checks
+        env:
+          SERVER_PYTHON: ${{ steps.server.outputs.python-path }}
+        run: |
+          & $env:SERVER_PYTHON -m pip install playwright==1.66.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:SERVER_PYTHON -m playwright install --only-shell chromium
+      - name: Verify the extracted converter, server, browser journeys and backup
+        env:
+          JET_PYTHON: ${{ steps.jet.outputs.python-path }}
+          SERVER_PYTHON: ${{ steps.server.outputs.python-path }}
+        run: '& $env:SERVER_PYTHON -m pytest -q tests/check_package.py'
+      - name: Preserve the verified Windows archive
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: Katalogos-windows-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            release/Katalogos.zip
+            release/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+      - name: Record the exact Windows artifact
+        run: |
+          $zip = Get-Item release/Katalogos.zip
+          $digest = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          @(
+            "### Verified Windows archive"
+            "- Commit $env:GITHUB_SHA"
+            "- Run $env:GITHUB_RUN_ID, attempt $env:GITHUB_RUN_ATTEMPT"
+            "- Artifact ID ${{ steps.upload.outputs.artifact-id }}"
+            "- Katalogos.zip SHA-256 $digest"
+            "- Compressed size $($zip.Length) bytes"
+          ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append

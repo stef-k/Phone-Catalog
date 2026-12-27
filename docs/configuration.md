@@ -382,3 +382,44 @@ Jet databases, runs the executable from another directory, then imports
 with the x64 catalog. A missing driver fails verification. Without
 `JET_PYTHON`, pytest skips this Windows-only check. The packaged import
 and offline double-click rehearsal require the complete catalog build.
+
+## Build and verify the Windows archive
+
+From a clean checkout, follow [the source setup](#run-the-source-checks)
+using **64-bit** Python 3.12 (`py -3.12-64`). Install the pinned build
+requirements in `.venv`. Complete [the separate converter build](#build-and-check-the-optional-access-converter)
+in the same PowerShell session, leaving `JET_PYTHON` set. Use disposable
+records only. Move any existing `release` folder elsewhere before building.
+
+```powershell
+.\build.ps1
+.\.venv\Scripts\python.exe -m pip install playwright==1.66.1
+.\.venv\Scripts\python.exe -m playwright install --only-shell chromium
+.\.venv\Scripts\python.exe -m pytest -q tests/check_package.py
+Get-FileHash .\release\Katalogos.zip -Algorithm SHA256
+Get-Content .\release\SHA256SUMS
+```
+
+The build uses a fresh directory, copies only the listed resources and
+checks the finished ZIP. Register new catalog assets in
+[`scripts/package.py`](../scripts/package.py). The archive contains
+`Katalogos/`, the x64 server and its `_internal/` runtime, both launchers,
+guides, original migration scripts and the separate x86 converter under
+`migration/`. Keep the licenses, including `_internal/WebApp-Starter-LICENSE.txt`,
+`_internal/NOTICES.txt`, the UI notices and `migration/NOTICES.txt`.
+Configuration help is built into the server and the generated reference.
+An archive over 40 MiB warrants size review.
+
+The explicit package check extracts into a temporary Greek path, runs
+the converter with a real synthetic Access file, imports it using the
+packaged server and exercises the interface, restart and backup. A failure
+blocks distribution. Compare the ZIP hash with `SHA256SUMS` before using
+the archive. Browser tooling is only needed on the verification machine.
+
+Windows verification runs on pull requests and pushes to `feature/catalog-v2`
+and `main`, and on manual verification. The job summary records the commit,
+run, attempt, artifact ID, size and ZIP hash. The immutable
+`Katalogos-windows-<run_id>-<run_attempt>` artifact contains just
+`Katalogos.zip` and `SHA256SUMS`. Only a successful push build on `main`
+can proceed to qualification. For a fresh candidate rerun **all** jobs,
+including upload, and repeat qualification. Verification never publishes.
