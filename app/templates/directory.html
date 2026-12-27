@@ -11,9 +11,11 @@
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr)) 9rem;
     }
+    /* Avoid animated jumps to stale positions as deferred rows acquire their actual heights. */
+    :root { scroll-behavior: auto; }
     #results tr {
       content-visibility: auto;
-      contain-intrinsic-block-size: auto 3rem;
+      contain-intrinsic-block-size: auto 3.6rem;
     }
   </style>
 {% endblock %}

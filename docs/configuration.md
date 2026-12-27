@@ -12,7 +12,9 @@ latest saved data. Greek short names appear first, followed by other names
 and then blank names. Accents, case and final sigma do not affect ordering.
 The numeric ID breaks ties. The page shows **Δ/Υ** for a missing or empty
 value without changing the stored record. On narrow screens, scroll the
-table sideways to read all columns.
+table sideways to read all columns. Use Tab to move through the edit links.
+All matching rows remain in the page. The browser can defer layout of rows
+outside the viewport to keep search responsive in large directories.
 
 A fresh catalog shows the headings with no records. If storage is unavailable,
 the page shows a warning instead. Choose **Δοκιμάστε ξανά** to retry the read.
