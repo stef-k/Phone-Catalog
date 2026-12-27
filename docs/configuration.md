@@ -162,3 +162,27 @@ The starter core remains unchanged. Catalog functionality belongs in
 Include the [WebApp-Starter license](WebApp-Starter-LICENSE.txt) alongside
 the [Phone Catalog license](../LICENSE) in every distributed copy, including
 the Windows ZIP.
+
+## Build and check the optional Access converter
+
+Use a clean Windows x64 checkout with the x64 environment above, a separate
+32-bit Python 3.12 installation and the [32-bit Jet driver](../migration/README.md).
+Keep both environments separate. Only developers need these interpreters.
+The converter targets a fresh `dist/migration` folder. Preserve any previous
+build elsewhere before starting.
+
+```powershell
+py -3.12-32 -m venv build\jet
+$env:JET_PYTHON = (Resolve-Path build\jet\Scripts\python.exe).Path
+& $env:JET_PYTHON -m pip install --only-binary=:all: -r migration\requirements.txt
+& $env:JET_PYTHON scripts\build_converter.py
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+The build checks the executable architecture, embedded 1.0.1 script digest,
+schema and notices. Keep `AccessMigration.exe`, `README.md` and `NOTICES.txt`
+together. The native test uses 32-bit Windows PowerShell to create synthetic
+Jet databases, runs the executable from another directory, then imports
+with the x64 catalog. A missing driver fails verification. Without
+`JET_PYTHON`, pytest skips this Windows-only check. The packaged import
+and offline double-click rehearsal require the complete catalog build.

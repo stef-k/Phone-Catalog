@@ -1,7 +1,8 @@
 # Move a legacy catalog into a new installation
 
 Use this offline procedure for a stopped 1.0.1 SQLite catalog or **verified**
-output from the original Access converter. Use disposable copies while 2.0
+output from the [standalone Access converter](../migration/README.md)
+or the original Python script. Use disposable copies while 2.0
 is in development. A 2.0 backup already belongs to a managed installation.
 Restore it with its matching configuration and markers instead.
 
@@ -19,7 +20,8 @@ Restore it with its matching configuration and markers instead.
    A missing WAL can silently lose recent records even when integrity checks
    pass. Never copy a live main file alone. SQLite may update working
    sidecars in either folder during import.
-4. For Access, start from a copy of the closed MDB. Check for unique integer
+4. For Access, follow the [bilingual migration guide](../migration/README.md).
+   Use a copy of the closed MDB. Check for unique integer
    IDs with no NULLs before conversion. SQLite can silently assign missing
    IDs. Use only a successful conversion in a fresh folder and compare count,
    complete ID set and all five fields by ID against Access before proceeding.
