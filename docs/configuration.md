@@ -3,8 +3,8 @@
 Use this guide to [run source checks](#run-the-source-checks),
 [build the archive](#build-and-verify-the-windows-archive) and
 [qualify a candidate](#qualify-the-downloaded-candidate).
-For ordinary use see the packaged [English](../README.md) or
-[Greek](../README.el.md) guide.
+For ordinary use see the packaged [English](guide.md) or
+[Greek](guide.el.md) guide.
 
 Use a fresh development checkout with disposable data. Keep any installed
 1.0.1 catalog and its settings in their original location.
