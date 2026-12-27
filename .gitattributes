@@ -1,0 +1,9 @@
+# Preserve the pinned upstream distribution bytes across platforms.
+core/ui/bootstrap.* -text
+core/ui/LICENSE -text
+
+core/ui/tiptap.min.js -text
+core/ui/tiptap-LICENSES.txt -text
+
+# Preserve the complete legacy SQLite fixture, including the empty WAL.
+tests/fixtures/katalogos.sqlite* -text

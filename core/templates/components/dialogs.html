@@ -1,0 +1,68 @@
+{% macro _dialog(id, trigger, title, action=none, submit=none, error=none) -%}
+  {% set rejected = error and error|trim %}
+  <button type="button" class="btn btn-outline-primary" hidden data-starter-dialog
+          aria-haspopup="dialog" aria-controls="{{ id|forceescape }}">{{ trigger|forceescape }}</button>
+  <div id="{{ id|forceescape }}" tabindex="-1" aria-labelledby="{{ id|forceescape }}-title">
+    <div class="modal-dialog modal-dialog-scrollable">
+      {% if action is none %}
+      <div class="modal-content">
+      {% else %}
+      <form class="modal-content" method="post" target="_self" action="{{ action|forceescape }}" data-starter-submit-once
+            {% if rejected %}aria-describedby="{{ id|forceescape }}-error"{% endif %}>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      {% endif %}
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="{{ id|forceescape }}-title">{{ title|forceescape }}</h2>
+        </div>
+        <div class="modal-body">
+          {% if rejected %}
+            <div class="alert alert-danger" role="alert" tabindex="-1"
+                 id="{{ id|forceescape }}-error" data-starter-dialog-error>{{ error|forceescape }}</div>
+          {% endif %}
+          {{ caller() }}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" hidden data-bs-dismiss="modal">
+            {{ starter_text('confirm.close' if action is none else 'form.cancel') }}
+          </button>
+          {% if action is not none %}
+            <button type="submit" class="btn btn-primary">{{ submit|forceescape if submit is not none else starter_text('form.save') }}</button>
+          {% endif %}
+        </div>
+      {% if action is none %}</div>{% else %}</form>{% endif %}
+    </div>
+  </div>
+{%- endmacro %}
+
+{% macro message(id, trigger, title, text) -%}
+  {% call _dialog(id, trigger, title) %}{{ text|forceescape }}{% endcall %}
+{%- endmacro %}
+
+{% macro form_dialog(id, trigger, title, action, submit=none, error=none) -%}
+  {{ _dialog(id, trigger, title, action, submit, error, caller=caller) }}
+{%- endmacro %}
+
+{% macro prompt(id, trigger, title, action, field, label, value='', kind='text', choices=(), required=false, submit=none, error=none) -%}
+  {% call form_dialog(id, trigger, title, action, submit, error) %}
+    <label class="form-label" for="{{ id|forceescape }}-field">{{ label|forceescape }}</label>
+    {% set attrs %}id="{{ id|forceescape }}-field" name="{{ field|forceescape }}"{% if required %} required{% endif %}
+      {%- if error and error|trim %} aria-invalid="true" aria-describedby="{{ id|forceescape }}-error"{% endif %}{% endset %}
+    {% if kind == 'textarea' %}
+      {# The HTML parser discards the first newline after the opening tag. #}
+      <textarea class="form-control" {{ attrs }}>
+{{ value|forceescape }}</textarea>
+    {% elif kind == 'select' %}
+      {% set options = dict(choices) %}
+      <select class="form-select" {{ attrs }}>
+        {% if required or value not in options or '' in options %}
+          <option value=""{% if value == '' or value not in options %} selected{% endif %}>{{ options.get('', '')|forceescape }}</option>
+        {% endif %}
+        {% for key, name in options.items() if key != '' %}
+          <option value="{{ key|forceescape }}"{% if key == value %} selected{% endif %}>{{ name|forceescape }}</option>
+        {% endfor %}
+      </select>
+    {% else %}
+      <input type="text" class="form-control" {{ attrs }} value="{{ value|forceescape }}">
+    {% endif %}
+  {% endcall %}
+{%- endmacro %}
