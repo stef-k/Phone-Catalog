@@ -118,29 +118,46 @@ under `[authentication]`. Keep it false for local HTTP.
 
 ## Run at startup
 
-Complete setup interactively and stop the desktop server. In Task Scheduler
-create one startup task under a standard local account with batch logon,
-read/execute on the program and Modify on the data folder.
+Complete setup interactively and stop the desktop server. Use one startup
+task under a standard local account with batch logon, read/execute on the
+program and Modify on the data folder.
 
-1. Run whether logged on or not. Set **Program/script** to the absolute
-   `run-scheduled.cmd` path and **Start in** to the program folder. Include
-   the same data override in arguments if used. Never include a password.
+**Existing task using CMD?** Finish edits, freeze writes and take a
+[verified backup](UPGRADE.md). Note the listener PID as in step 3. Disable
+and end the old task, then verify shutdown as in steps 4–5. Windows can
+end only the command host and leave its child running. Once stopped,
+replace the action in the same task as below. Keep `run-scheduled.cmd`
+for compatible scripts. Scheduler needs to control the executable directly.
+
+1. In Task Scheduler choose **Run whether user is logged on or not**
+   and an **At startup** trigger. Use **Start a program**. For example,
+   if the extracted folder is `C:\Apps\Katalogos`, set these fields.
+
+   | Field | Value |
+   | --- | --- |
+   | Program/script | `C:\Apps\Katalogos\Katalogos.exe` |
+   | Add arguments | `--scheduled` |
+   | Start in | `C:\Apps\Katalogos` |
+
+   Use your actual absolute paths. For an external data folder use
+   `--scheduled --data-dir "C:\Office Data\Catalog"` in **Add arguments**.
+   Never include a password.
 2. Allow manual starts, disable the time limit and select **Do not start a
    new instance**. Scheduled runs skip prompts and the browser even when
    `open_browser = true`. Use the executable directly for maintenance.
-3. Start the task and check a known entry. Start again and verify only one
+3. Enable and start the task. Check a known entry. Start again and verify only one
    server. Before stopping, finish edits, freeze writes and take a
    [verified backup](UPGRADE.md). In Resource Monitor under **Network →
    Listening Ports**, note the PID of `Katalogos.exe` on your configured port.
-4. Disable and end the task. Wait up to 45 seconds. Windows may end only
-   the command window. If the listener remains, check the same port and PID
-   again. In Task Manager under **Details**, verify the user name matches the
+4. Disable and end the task. Wait up to 45 seconds. If the listener
+   remains, check the known entry and the same port and PID again.
+   In Task Manager under **Details**, verify the user name matches the
    task account and the image path matches this installation. Only if all
    match and no writes are in progress, use **End task** on that PID.
    This forces the server to stop. If unsure, leave the task disabled and
    contact the administrator.
 5. Confirm the process and listener are gone before maintenance or restart.
-   Enable and start the task again and check the same record.
+   Restart only with the direct executable action and check the same record.
 
 ## Resolve a problem
 

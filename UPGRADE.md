@@ -102,6 +102,9 @@
 το αντίγραφο της πρόβας. Ελέγξτε ξανά έναντι της παλιάς βάσης, μαζί με τις
 αλλαγές μετά την πρόβα. Ενημερώστε ταυτόχρονα τις διαδρομές προγράμματος
 και δεδομένων για εκκίνηση από επιφάνεια εργασίας και από εργασίες.
+Για υπάρχουσα εργασία με CMD ακολουθήστε τις [οδηγίες διακοπής και
+αλλαγής ενέργειας](README.el.md). Η εργασία πρέπει να εκκινεί απευθείας
+το νέο `Katalogos.exe` με όρισμα `--scheduled` και τυχόν `--data-dir`.
 Επαναφέρετε τις επιθυμητές ρυθμίσεις και ελέγξτε τη σύνδεση, με HTTPS όπου
 χρησιμοποιείται. Επιτρέψτε αλλαγές σε ένα μόνο σύστημα.
 
@@ -215,8 +218,11 @@ Stop all tasks and writers. Preserve the complete old deployment. Repeat
 the procedure from a **fresh final backup** into a new empty folder, including
 Access conversion where applicable. Keep the rehearsal copy separate. Recheck
 against the stopped source, including changes made since rehearsal. Switch
-program and data paths for desktop and scheduled use together. Restore
-intended settings and verify login, including HTTPS where applicable.
+program and data paths for desktop and scheduled use together. For an
+existing CMD task follow the [stop and action migration steps](README.md).
+The task must launch the new `Katalogos.exe` directly with `--scheduled`
+and any `--data-dir` override. Restore intended settings and verify login,
+including HTTPS where applicable.
 Permit edits in one system at a time.
 
 Before new writes, roll back by stopping the new instance and pointing

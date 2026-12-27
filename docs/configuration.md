@@ -436,17 +436,17 @@ the build job’s SHA-256 and `SHA256SUMS`. The workflow runs
 `python -m pytest -q -s tests/check_hosted.py` against disposable copies
 in Greek paths with spaces. Review both jobs before recording a pass.
 
-- The desktop launcher opens the imported 1.0.1 fixture. A browser probe
-  records the requested URL once. Scheduled operation must suppress that
-  request even with `open_browser = true`.
+- Both CMD launchers open the same imported 1.0.1 fixture. A browser probe
+  records the requested URL once for `run.cmd` and no launch for
+  `run-scheduled.cmd` even with `open_browser = true`.
 - [The task check](../tests/check_scheduler.ps1) registers a temporary
-  on-demand task for the runner account, starts the scheduled launcher,
-  checks a known record and the listener process, and tests duplicate
-  prevention, disable, stop, re-enable and restart. For each shutdown the
-  job log distinguishes Task Scheduler alone from the
-  [manual stop of a remaining server](windows-operation.md#configure-task-scheduler-manually).
-  Record the actual method for each run. The job removes its task during
-  cleanup. Never use this script on a deployment.
+  on-demand task for the runner account, running `Katalogos.exe --scheduled`
+  directly from the program folder. Both starts must serve a known record on
+  the configured port under the expected account and executable path. A
+  duplicate start must leave the original listener PID unchanged. After each
+  start, disabling and ending the task alone must remove the process and
+  listener. Emergency cleanup cannot turn a failed check into a pass.
+  The job removes its task during cleanup. Never use this script on a deployment.
 - The check restores a private backup, adds a record to the original
   installation and makes a fresh backup for the final switch. It verifies
   records, sign-in and export after restore and again on rollback.
@@ -473,7 +473,9 @@ Repeat these checks whenever the candidate changes.
    synthetic Jet MDB. Double-click the bundled converter. Verify private
    inspection without saving. Check backup, isolated restore, final
    cutover including a change after rehearsal, and rollback. Verify a
-   real scheduled start, duplicate prevention, stop and restart. Identify
+   [direct scheduled start](windows-operation.md#configure-task-scheduler-manually),
+   duplicate prevention and restart. Verify both stops through Scheduler alone,
+   with no remaining process or listener. Identify
    hosted checks separately. Record actual reboot, desktop Office and
    original MDB checks only when performed.
 3. For the [search comparison](https://github.com/stef-k/Phone-Catalog/issues/2),
