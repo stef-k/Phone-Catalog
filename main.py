@@ -6,7 +6,8 @@ import sqlite3
 import sys
 from pathlib import Path
 
-from app import require_catalog_settings
+from app import register_routes, require_catalog_settings
+from app.storage import check_installation, check_location
 from core.bootstrap import create_app
 from core.config import ConfigError, example_text, load_settings
 from core.console import announce
@@ -46,28 +47,35 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(errors="backslashreplace")
     args = _parse_args(argv)
     try:
-        settings = load_settings(data_dir=args.data_dir or Path(__file__).resolve().parent / "data")
+        program_dir = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
+        settings = load_settings(data_dir=args.data_dir or program_dir / "data")
+        check_location(settings, None if args.data_dir else program_dir)
     except (ConfigError, OSError) as exc:
-        announce(f"Αναιρέστε τυχόν αλλαγές στο settings.toml ή επαναφέρετε τα αρχεία της εφαρμογής. {exc}", error=True)
+        announce(f"Διατηρήστε τα αρχεία. Ελέγξτε το settings.toml και τα δικαιώματα του φακέλου δεδομένων. {exc}", error=True)
         return 2
     try:
         require_catalog_settings(settings.values, settings.messages)
         if args.set_password:
             with reserve_setup(settings, password_only=True):
+                check_installation(settings, password_only=True)
                 prompt_password(settings)
             announce("Password set. Restart the server to apply it and invalidate prior sessions.")
         elif args.backup:
-            if not settings.values["features"]["database"]:
-                raise ConfigError("No SQLite database feature is enabled")
+            check_installation(settings)
             announce(f"Verified business backup: {Database(settings).backup()}")
         elif args.check_config:
             example_text(settings.defaults, root=settings.resource_dir)
-            create_app(settings, check_only=True)
+            create_app(settings, check_only=True, register=register_routes)
             announce("Configuration and routes are valid.")
         else:
+            check_installation(settings)
             run(settings, allow_prompt=not args.non_interactive, open_browser=args.open_browser)
     except (ConfigError, OSError, sqlite3.Error) as exc:
-        announce(f"Η εκκίνηση απέτυχε: {exc}", error=True)
+        cause = getattr(exc, "sqlite_errorname", "SQLite") if isinstance(exc, sqlite3.Error) else str(exc)
+        announce(f"Η εκκίνηση απέτυχε: {cause}\n"
+                 "Διατηρήστε τα αρχεία. Ελέγξτε τη θύρα και τον φάκελο δεδομένων πριν δοκιμάσετε ξανά. "
+                 "Επαναφέρετε πλήρες επαληθευμένο αντίγραφο ή επιλέξτε νέο εγγράψιμο φάκελο με --data-dir.",
+                 error=True)
         return 2
     return 0
 
