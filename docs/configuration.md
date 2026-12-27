@@ -6,6 +6,9 @@ edit and delete contacts.
 Use a fresh development checkout with disposable data. Keep any installed
 1.0.1 catalog and its settings in their original location.
 
+See [Windows operation](windows-operation.md) for shared launchers, Task
+Scheduler, online backups, isolated restore and upgrade rollback.
+
 ## Browse the directory
 
 Guests and administrators see the same records at `/`. Reload to read the
@@ -311,7 +314,9 @@ The server listens on `127.0.0.1:5003` and leaves the browser closed.
 Use `--open-browser` for one interactive run. The catalog ignores old
 `KATALOGOS_*` environment variables, `password.txt`, `server.txt` and
 `diadromi_basis_dedomenon.txt`. Transfer desired host and port values
-explicitly under `[server]` and set a new password.
+explicitly under `[server]` and set a new password. For each old value,
+`KATALOGOS_HOST` or `KATALOGOS_PORT` took precedence over the corresponding
+`HOST` or `PORT` in `server.txt`. Keep loopback unless LAN access is intended.
 
 Default first launch stops if the program folder contains a legacy database,
 its SQLite sidecars, any of those three old text files or `.catalog-setup.lock`.
