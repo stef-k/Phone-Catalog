@@ -19,7 +19,9 @@
 3. Αντιγράψτε ολόκληρο τον φάκελο `migration` σε νέο ιδιωτικό, εγγράψιμο
    τοπικό φάκελο. Τοποθετήστε εκεί **αντίγραφο** της κλειστής βάσης με
    όνομα `katalogos.mdb`. Κάντε διπλό κλικ στο `AccessMigration.exe`.
-   Διαβάστε το αποτέλεσμα πριν πατήσετε Enter.
+   Διαβάστε το αποτέλεσμα πριν πατήσετε Enter. Σε ανακατεύθυνση εισόδου
+   το πρόγραμμα τερματίζει χωρίς αναμονή. Αν ο Jet δεν ανοίγει το MDB,
+   δοκιμάστε νέο ιδιωτικό φάκελο με σύντομη διαδρομή με λατινικά γράμματα.
 4. Το εργαλείο δουλεύει σε δεύτερο αντίγραφο. Δημιουργεί το τελικό
    `katalogos.sqlite` δίπλα στο πρόγραμμα μόνο μετά από έλεγχο της δομής,
    του πλήθους, όλων των ID και των τιμών κάθε πεδίου έναντι του Jet.
@@ -71,7 +73,9 @@ or elevation is needed. Production MDB compatibility is unverified. Rehearse fir
 3. Copy the complete `migration` folder to a fresh private writable local
    location. Place a disposable copy named `katalogos.mdb` beside
    `AccessMigration.exe` and double-click the executable. Read the Greek
-   result before pressing Enter. Exit 0 means success. Exit 2 means stop.
+   result before pressing Enter. Redirected input skips the prompt.
+   Exit 0 means success. Exit 2 means stop. If Jet cannot open the MDB,
+   retry in a fresh private folder with a short ASCII path.
 4. The converter works on another copy. It publishes `katalogos.sqlite`
    beside the executable only after verifying the schema, count, complete
    ID set and every typed value against Jet. Both reads can share a decoding

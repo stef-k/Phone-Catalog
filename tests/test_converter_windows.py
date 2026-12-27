@@ -25,6 +25,11 @@ def convert(folder, source, code):
     result = subprocess.run([exe], cwd=folder.parent, stdin=subprocess.DEVNULL,
                             capture_output=True, timeout=60, encoding="utf-8")
     assert result.returncode == code, (result.stdout, result.stderr)
+    assert "Πατήστε Enter" not in result.stdout
+    if source.stem in ("missing", "duplicate"):
+        assert "μοναδικός ακέραιος χωρίς NULL" in result.stdout, result.stdout
+    if source.stem == "invalid":
+        assert "Αποτυχία Jet" in result.stdout, result.stdout
     assert original.read_bytes() == source.read_bytes()
     assert "Conversion from Access" not in result.stdout and not result.stderr
     output = folder / "katalogos.sqlite"

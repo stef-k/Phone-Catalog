@@ -51,6 +51,19 @@ def snapshot(cursor):
     return records
 
 
+def jet_directory(stage):
+    """Keep both relative DBQ reads in the same folder, using its short alias if available."""
+    if os.name != "nt":
+        return stage
+    from ctypes import create_unicode_buffer, windll
+
+    # Legacy Jet may expand DBQ through the ANSI current directory. Never
+    # resolve the alias back to the long path before entering the folder.
+    buffer = create_unicode_buffer(32768)
+    length = windll.kernel32.GetShortPathNameW(str(stage), buffer, len(buffer))
+    return Path(buffer.value) if 0 < length < len(buffer) else stage
+
+
 def read_access():
     try:
         import pyodbc
@@ -61,11 +74,17 @@ def read_access():
             raise ImportError
     except (ImportError, OSError):
         raise ConversionError(f"Απαιτείται {DRIVER} (32-bit Jet). Δοκιμάστε συμβατό υπολογιστή.")
+    operation = "άνοιγμα MDB"
     try:
         with closing(pyodbc.connect(f"DRIVER={{{DRIVER}}};DBQ={INPUT};")) as connection:
+            operation = "ανάγνωση πίνακα"
             return snapshot(connection.cursor())
-    except pyodbc.Error:
-        raise ConversionError("Αποτυχία ανάγνωσης Jet. Ελέγξτε το MDB, τα πεδία και τον οδηγό 32-bit.")
+    except pyodbc.Error as exc:
+        # Keep the standardized status only. Driver text can include private data.
+        state = str(exc.args[0]) if exc.args else ""
+        if state.isascii() and len(state) == 5 and state.isalnum():
+            operation += f", SQLSTATE {state}"
+        raise ConversionError(f"Αποτυχία Jet ({operation}). Ελέγξτε το MDB, τη διαδρομή και τον οδηγό 32-bit.")
 
 
 def run_original():
@@ -114,7 +133,7 @@ def convert(folder):
     stage = Path(tempfile.mkdtemp(dir=folder, prefix="migration-"))
     try:
         shutil.copyfile(folder / INPUT, stage / INPUT)
-        with chdir(stage):
+        with chdir(jet_directory(stage)):
             records = read_access()
             run_original()
         output = stage / OUTPUT
@@ -150,12 +169,25 @@ def main(folder):
     return 0
 
 
+def console_input():
+    """Windows also reports the NUL device as a TTY. Require an actual console."""
+    if not sys.stdin or not sys.stdin.isatty():
+        return False
+    if os.name != "nt":
+        return True
+    from ctypes import byref, c_ulong, c_void_p, windll
+    import msvcrt
+
+    handle = c_void_p(msvcrt.get_osfhandle(sys.stdin.fileno()))
+    return bool(windll.kernel32.GetConsoleMode(handle, byref(c_ulong())))
+
+
 if __name__ == "__main__":
     if not sys.stdout.isatty():
         sys.stdout.reconfigure(encoding="utf-8")
     program = sys.executable if getattr(sys, "frozen", False) else __file__
     result = main(Path(program).resolve().parent)
-    if sys.stdin.isatty():
+    if console_input():
         with suppress(EOFError, KeyboardInterrupt):
             input("Πατήστε Enter για κλείσιμο.")
     raise SystemExit(result)
