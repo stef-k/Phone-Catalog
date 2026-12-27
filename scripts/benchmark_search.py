@@ -86,6 +86,8 @@ def replay(browser, folder, legacy):
 
 
 def main():
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled to verify every result")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("captures", type=Path)
     parser.add_argument("chromium", type=Path)

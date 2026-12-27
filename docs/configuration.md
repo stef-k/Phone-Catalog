@@ -487,6 +487,38 @@ Repeat these checks whenever the candidate changes.
    must be at most 200 ms for 2.0. Record 1.0.1 as context only.
    Keep the live Windows checks separate from this rendering benchmark.
 
+### Replay the search captures
+
+The hosted [capture step](../tests/capture_search.py) checks the pinned
+1.0.1 ZIP digest and the uploaded build digest, then runs each executable
+with the same synthetic contacts. It saves only the guest HTML, local assets
+and a manifest to a separate `Search-captures-<run_id>-<run_attempt>`
+artifact. The Windows ZIP stays unchanged.
+
+On the reference Linux desktop use a Python 3.12 environment with
+`playwright==1.66.1` and the installed Chromium headless shell
+`156.0.8078.4`. Obtain approval before substituting the reference setup.
+From the matching checkout, set `RUN` and `ATTEMPT` to the verification
+identifiers. Use a fresh directory and report filename for each comparison.
+
+```bash
+gh run download "$RUN" --name "Search-captures-$RUN-$ATTEMPT" --dir captures
+cat captures/manifest.json
+```
+
+Check the manifest against the verification commit, run, attempt, Windows
+artifact ID and ZIP hash. Stop if any differ. Set `CHROME` to the absolute
+path to the reference shell and run the [comparison](../scripts/benchmark_search.py).
+
+```bash
+python scripts/benchmark_search.py captures "$CHROME" results.json
+```
+
+The program verifies each file hash, serves the captures over loopback
+one at a time and checks every ordered ID list. Keep `results.json` with
+the qualification record. It contains the manifest, environment, warmup,
+all measured durations, ordered IDs and p95 for each version.
+
 ## Promote the verified Windows archive
 
 Use [Publish qualified Phone Catalog](../.github/workflows/publish.yml)
