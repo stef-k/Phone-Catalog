@@ -23,6 +23,7 @@
     <p class="alert alert-warning" id="search-unavailable">
       Η αναζήτηση δεν είναι διαθέσιμη. Φορτώστε ξανά τη σελίδα ή περιηγηθείτε στον πλήρη κατάλογο.
     </p>
+    <a class="btn btn-primary mb-3" href="{{ url_for('add') }}">Εισαγωγή Νέας Εγγραφής</a>
     <div class="table-responsive" tabindex="0" role="region" aria-labelledby="directory-title">
       <table class="table table-striped" aria-labelledby="directory-title">
         <thead>
@@ -41,7 +42,7 @@
               {% for value in record[1:] %}
                 <td data-search-cell>{{ "Δ/Υ" if value is none or value == "" else value }}</td>
               {% endfor %}
-              <td></td>
+              <td><a class="btn btn-outline-primary btn-sm" href="{{ url_for('edit', raw_id=record['ID']) }}">Ενημέρωση</a></td>
             </tr>
           {% endfor %}
         </tbody>
