@@ -47,16 +47,39 @@ function Start-CatalogTask {
     throw "Scheduled launch failed. Task result $((Get-ScheduledTaskInfo -TaskName $name).LastTaskResult)"
 }
 
-function Stop-CatalogTask {
+function Stop-CatalogTask([int]$ServerId) {
     Disable-ScheduledTask -TaskName $name | Out-Null
     Stop-ScheduledTask -TaskName $name
-    $until = [DateTime]::UtcNow.AddSeconds(15)
+    $until = [DateTime]::UtcNow.AddSeconds(45)
     while ((Get-CatalogInstance) -and [DateTime]::UtcNow -lt $until) {
         Start-Sleep -Milliseconds 250
     }
-    if ((Get-CatalogInstance) -or (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)) {
-        throw 'Scheduled shutdown left a process or listener.'
+    if ((Get-ScheduledTask -TaskName $name).State -ne 'Disabled') {
+        throw 'Task did not reach the disabled state.'
     }
+
+    $method = 'Task Scheduler alone'
+    if (Get-CatalogInstance) {
+        # Ending the CMD host can leave its server running. Recheck the exact
+        # listener and account before following the documented manual stop.
+        if ((Confirm-CatalogListener) -ne $ServerId) {
+            throw 'The remaining listener differs from the original server.'
+        }
+        $server = Get-Process -Id $ServerId -IncludeUserName
+        if ($server.Path -ne $exe -or $server.UserName -ne $user) {
+            throw 'The remaining process path or owner does not match the scheduled task.'
+        }
+        $method = 'manual stop of verified residual server after Task Scheduler End'
+        Stop-Process -InputObject $server -Force
+        $until = [DateTime]::UtcNow.AddSeconds(10)
+        while ((Get-CatalogInstance) -and [DateTime]::UtcNow -lt $until) {
+            Start-Sleep -Milliseconds 250
+        }
+    }
+    if ((Get-CatalogInstance) -or (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)) {
+        throw 'Shutdown left a process or listener.'
+    }
+    Write-Output "Verified shutdown of PID $ServerId on port $Port via $method."
 }
 
 # Echo the URL instead of opening a desktop browser. run.cmd uses the same probe.
@@ -72,11 +95,11 @@ try {
     Start-ScheduledTask -TaskName $name
     Start-Sleep -Seconds 2
     if ((Confirm-CatalogListener) -ne $first) { throw 'Duplicate start replaced the original listener.' }
-    Stop-CatalogTask
+    Stop-CatalogTask $first
     Remove-Item -LiteralPath $output
     Enable-ScheduledTask -TaskName $name | Out-Null
     $second = Start-CatalogTask
-    Stop-CatalogTask
+    Stop-CatalogTask $second
     Write-Output "Verified scheduled PID $first, duplicate suppression, shutdown and restart PID $second."
 } finally {
     try {

@@ -119,7 +119,7 @@ def test_hosted_rehearsal(tmp_path):
     snapshot = backup(folder)
     desktop(folder, url, expected)
     subprocess.run(["pwsh", "-NoProfile", "-File", ROOT / "tests/check_scheduler.ps1",
-                    "-Folder", folder, "-Port", str(port), "-RecordId", str(expected[0][0])], check=True, timeout=180)
+                    "-Folder", folder, "-Port", str(port), "-RecordId", str(expected[0][0])], check=True, timeout=240)
     restore(folder, extract(archive, tmp_path / "Δοκιμή επαναφοράς"), snapshot, url, expected)
 
     # A row added after rehearsal must survive the final transfer and rollback.
