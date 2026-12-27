@@ -2,9 +2,9 @@
 
 Use this offline procedure for a stopped 1.0.1 SQLite catalog or **verified**
 output from the [standalone Access converter](../migration/README.md)
-or the original Python script. Use disposable copies while 2.0
-is in development. A 2.0 backup already belongs to a managed installation.
-Restore it with its matching configuration and markers instead.
+or the original Python script. Rehearse with disposable copies first.
+For managed 2.0 backups use [restore](windows-operation.md#rehearse-restore-and-upgrade)
+with matching configuration and markers instead.
 
 ## Prepare a complete source
 

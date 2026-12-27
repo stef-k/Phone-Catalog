@@ -1,8 +1,11 @@
 # Phone Catalog 2.0 development
 
-The rewrite is in progress. This source revision serves a Greek directory
-with instant search, full Excel downloads and administrator controls to add,
-edit and delete contacts.
+Use this guide to [run source checks](#run-the-source-checks),
+[build the archive](#build-and-verify-the-windows-archive) and
+[qualify a candidate](#qualify-the-downloaded-candidate).
+For ordinary use see the packaged [English](../README.md) or
+[Greek](../README.el.md) guide.
+
 Use a fresh development checkout with disposable data. Keep any installed
 1.0.1 catalog and its settings in their original location.
 
@@ -180,7 +183,7 @@ space and check the next event. Early startup failures use the console.
 Use Windows x64, Python 3.12 and PowerShell from the checkout root.
 
 ```powershell
-py -3.12 -m venv .venv
+py -3.12-64 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe main.py
@@ -203,9 +206,9 @@ Open [the directory](http://127.0.0.1:5003/) and check that the heading
 reads Τηλεφωνικός Κατάλογος. Press Tab and Enter to skip to the main
 content. On a narrow screen, expand Εναλλαγή πλοήγησης to see Αρχική,
 Θέμα and Είσοδος. Try both themes offline.
-Press Ctrl+C to stop the server. Windows CI runs the configuration and
-source checks for pull requests and pushes to `feature/catalog-v2` and
-`main`. This stage produces no release or deployment package.
+Press Ctrl+C to stop the server. This source check does not build the
+Windows package. The verification workflow also runs the native package
+checks described below.
 
 ## Sign in as administrator
 
@@ -262,8 +265,8 @@ If startup exits with code 2, read the console and preserve all files.
 - If `.starter-setup.lock` remains, stop all processes using the folder,
   preserve the folder and inspect it. Remove only a confirmed abandoned lock.
 - If files or markers are missing, or SQLite reports damage, stop and restore
-  a complete verified set, including any SQLite sidecars. Keep the original
-  intact. Never invent markers, rename databases or discard journals to
+  a complete verified set as described in [Windows operation](windows-operation.md).
+  Keep the original intact. Never invent markers, rename databases or discard journals to
   force startup. Use a separate folder for a new installation.
 
 ## Settings and test data
@@ -363,7 +366,7 @@ the Windows ZIP.
 
 Use a clean Windows x64 checkout with the x64 environment above, a separate
 32-bit Python 3.12 installation and the [32-bit Jet driver](../migration/README.md).
-Keep both environments separate. Only developers need these interpreters.
+Keep both environments separate. The packaged utility runs without Python.
 The converter targets a fresh `dist/migration` folder. Preserve any previous
 build elsewhere before starting.
 
@@ -423,6 +426,40 @@ run, attempt, artifact ID, size and ZIP hash. The immutable
 `Katalogos.zip` and `SHA256SUMS`. Only a successful push build on `main`
 can proceed to qualification. For a fresh candidate rerun **all** jobs,
 including upload, and repeat qualification. Verification never publishes.
+
+## Qualify the downloaded candidate
+
+Use the downloaded ZIP from the exact successful main push and obtain
+the identifiers and hash described below. Keep all evidence together.
+Repeat these checks whenever the candidate changes.
+
+1. Extract to a path containing Greek letters and spaces on clean Windows
+   x64 with the internet disconnected. No installed Python, Office or
+   frontend tooling should be needed to run the package. Follow both
+   packaged guides with disposable data. Verify first launch, both
+   launchers, guest and administrator access, both themes, Greek feedback,
+   error correction and dismissal, conflicting changes, complete Excel
+   downloads and sign-out.
+2. Follow [UPGRADE.md](../UPGRADE.md) for a stopped 1.0.1 copy and a
+   synthetic Jet MDB. Double-click the bundled converter. Verify private
+   inspection without saving. Check backup, isolated restore, final
+   cutover including a change after rehearsal, and rollback. Verify a
+   real scheduled start, duplicate prevention, stop and restart. Identify
+   hosted checks separately. Record actual reboot, desktop Office and
+   original MDB checks only when performed.
+3. For the [search comparison](https://github.com/stef-k/Phone-Catalog/issues/2),
+   capture each running Windows package’s guest page and every referenced
+   local asset with the same 5,000 synthetic records. Include feedback
+   and dialog modules. Replay the unmodified captures from localhost on
+   the reference Linux i7-10700K desktop in the same headless Chromium,
+   one tab, light theme, 1280×800 at 100% zoom with no throttling.
+   Warm up once. Run five rounds of `a`, `an`, `ang`, `zz`, `001-2`,
+   then empty, without reloading. Measure from input dispatch to the
+   second animation frame, excluding assertions. Check exact visible IDs
+   in order at each checkpoint and no requests while filtering. Save the
+   environment and all 30 durations. The 29th smallest unrounded time
+   must be at most 200 ms for 2.0. Record 1.0.1 as context only.
+   Keep the live Windows checks separate from this rendering benchmark.
 
 ## Promote the verified Windows archive
 

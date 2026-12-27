@@ -19,7 +19,8 @@
 3. Αντιγράψτε ολόκληρο τον φάκελο `migration` σε νέο ιδιωτικό, εγγράψιμο
    τοπικό φάκελο. Τοποθετήστε εκεί **αντίγραφο** της κλειστής βάσης με
    όνομα `katalogos.mdb`. Κάντε διπλό κλικ στο `AccessMigration.exe`.
-   Διαβάστε το αποτέλεσμα πριν πατήσετε Enter. Σε ανακατεύθυνση εισόδου
+   Διαβάστε το αποτέλεσμα πριν πατήσετε Enter. Η έξοδος 0 δηλώνει επιτυχία.
+   Για έξοδο 2 σταματήστε. Σε ανακατεύθυνση εισόδου
    το πρόγραμμα τερματίζει χωρίς αναμονή. Αν ο Jet δεν ανοίγει το MDB,
    δοκιμάστε νέο ιδιωτικό φάκελο με σύντομη διαδρομή με λατινικά γράμματα.
 4. Το εργαλείο δουλεύει σε δεύτερο αντίγραφο. Δημιουργεί το τελικό
@@ -35,7 +36,7 @@
 6. Χωρίς νέες εγγραφές ή άλλους χρήστες, συγκρίνετε το πλήθος και
    ενδεικτικές εγγραφές με την παλιά εφαρμογή. Συνδεθείτε ως διαχειριστής
    και ανοίξτε `/edit/<id>` για γνωστά ID ή αναζητήστε όνομα ή τηλέφωνο
-   και επιλέξτε επεξεργασία. Ελέγξτε ελληνικά, τόνους, αρχικά μηδενικά
+   και επιλέξτε **Ενημέρωση**. Ελέγξτε ελληνικά, τόνους, αρχικά μηδενικά
    και πολυγραμμικές παρατηρήσεις **χωρίς αποθήκευση**. Σε διαφορά σταματήστε.
    Επαληθεύστε και το αντίγραφο ασφαλείας πριν δώσετε πρόσβαση.
 
@@ -87,7 +88,7 @@ or elevation is needed. Production MDB compatibility is unverified. Rehearse fir
    Never overwrite the managed database.
 6. Keep writes frozen and other users out. Compare the count and sample
    records with the old application. Sign in as administrator and open
-   `/edit/<id>` for known IDs, or search by name or phone and choose Edit.
+   `/edit/<id>` for known IDs, or search by name or phone and choose **Ενημέρωση**.
    Check Greek letters, accents, leading zeros and multiline remarks
    **without saving**. Stop on any difference. Verify a backup before use.
 
@@ -101,17 +102,29 @@ accepted change before reopening the old catalog.
 
 ## Python fallback · Εναλλακτική με Python
 
-With matching Windows Python, pyodbc and the Jet driver, put the original
-`access_to_sqlite.py` from the package root and a closed `katalogos.mdb`
-copy in a separate empty folder. Verify unique non-NULL integer IDs first.
-Run `python access_to_sqlite.py` there. Discard failed output. Manually
-compare count, all IDs and every field by ID before following steps 5–6.
+Only this fallback requires Python matching the **32-bit** Jet driver.
+Put the original `access_to_sqlite.py` from the package root and a closed
+`katalogos.mdb` copy in a fresh private folder. Check for unique non-NULL
+integer IDs first. Run the PowerShell example below from that folder.
+On failure discard the output and retry in a new folder. Even on reported
+success compare the count, all IDs and every field by ID with Access
+before following steps 5–6.
 
-Με Windows Python, pyodbc και αντίστοιχο οδηγό Jet βάλτε το αρχικό
-`access_to_sqlite.py` από τον κεντρικό φάκελο και αντίγραφο του κλειστού
-`katalogos.mdb` σε χωριστό κενό φάκελο. Ελέγξτε πρώτα ότι τα ID είναι
-μοναδικοί ακέραιοι χωρίς NULL. Εκτελέστε εκεί `python access_to_sqlite.py`.
-Απορρίψτε αποτυχημένο αποτέλεσμα. Συγκρίνετε χειροκίνητα πλήθος, όλα τα ID
-και κάθε πεδίο ανά ID πριν ακολουθήσετε τα βήματα 5–6.
+Μόνο η εναλλακτική διαδικασία απαιτεί Python ίδιας αρχιτεκτονικής με τον
+οδηγό Jet **32 bit**. Βάλτε το αρχικό `access_to_sqlite.py` από τον κεντρικό
+φάκελο και αντίγραφο του κλειστού `katalogos.mdb` σε νέο ιδιωτικό φάκελο.
+Ελέγξτε πρώτα ότι τα ID είναι μοναδικοί ακέραιοι χωρίς NULL. Εκτελέστε εκεί
+το παρακάτω παράδειγμα PowerShell. Σε αποτυχία απορρίψτε το αποτέλεσμα και
+δοκιμάστε σε νέο φάκελο. Ακόμη και αν το σενάριο δηλώσει επιτυχία,
+συγκρίνετε με την Access το πλήθος, όλα τα ID και κάθε πεδίο ανά ID
+πριν ακολουθήσετε τα βήματα 5–6.
+
+```powershell
+py -3.12-32 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install pyodbc
+if (-not (Test-Path .\katalogos.mdb -PathType Leaf)) { throw "Missing MDB" }
+if (Test-Path .\katalogos.sqlite*) { throw "Use a fresh folder" }
+.\.venv\Scripts\python.exe access_to_sqlite.py
+```
 
 Third-party notices / Άδειες τρίτων · `NOTICES.txt`
