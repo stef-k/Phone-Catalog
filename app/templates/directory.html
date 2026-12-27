@@ -50,6 +50,8 @@
       Η αναζήτηση δεν είναι διαθέσιμη. Φορτώστε ξανά τη σελίδα ή περιηγηθείτε στον πλήρη κατάλογο.
     </p>
     <a class="btn btn-primary mb-3" href="{{ url_for('add') }}">Εισαγωγή Νέας Εγγραφής</a>
+    <a class="btn btn-outline-primary mb-3" href="{{ url_for('export_excel') }}" aria-describedby="export-help">Εξαγωγή σε Excel</a>
+    <p class="form-text" id="export-help">Εξάγονται όλες οι εγγραφές, ανεξάρτητα από την αναζήτηση. Πάνω από 10.000 εγγραφές θα λάβετε αρχείο ZIP.</p>
     {% if administrator and records %}
       <p>Αν δεν λάβετε απάντηση, ελέγξτε τον κατάλογο πριν επαναλάβετε τη διαγραφή.</p>
       {% include "components/confirm.html" %}
